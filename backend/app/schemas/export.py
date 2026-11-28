@@ -23,7 +23,7 @@ class ExportEdit(BaseModel):
             "Texto final del bloque. No puede quedar vacío después de quitar "
             "los espacios; máximo 8.000 caracteres."
         ),
-        max_length=8000,
+        json_schema_extra={"maxLength": 8000},
     )
 
 
