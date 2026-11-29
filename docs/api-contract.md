@@ -8,9 +8,9 @@ los mocks sin adivinar nombres ni formatos.
   FastAPI a partir de los schemas de Pydantic).
 - **Documentación interactiva:** `GET /docs`.
 - **Todos los nombres de campos, rutas y valores de enum están en inglés.**
-- **Alcance:** issues BE-02 a BE-23 (sesiones, contenido, reglas, puntaje,
+- **Alcance:** issues BE-02 a BE-24 (sesiones, contenido, reglas, puntaje,
   diagnóstico, análisis con IA, adaptación, exportación, autenticación,
-  biblioteca y ediciones persistidas).
+  biblioteca, ediciones persistidas y exportación desde PDF persistido).
 
 > Cualquier cambio de nombre, tipo, valor de enum o ruta se avisa al frontend y
 > se refleja primero en este documento y en `/openapi.json`.
@@ -304,18 +304,23 @@ El fallback local solo divide el texto en párrafos; no lo reescribe. Para
 ### 5.10 `POST /api/v1/sessions/{session_id}/export`
 
 Aplica los textos finales de uno o más bloques sobre el PDF original y devuelve
-el PDF adaptado. Es **stateless**: no persiste los textos ni cambia el estado de
-la sesión.
+el PDF adaptado.
 
 - **Request:** `Content-Type: application/json` con [`ExportRequest`](#exportrequest).
 - **Response `200`:** `application/pdf` con `Content-Disposition: attachment;
 filename="documento-adaptado.pdf"; filename*=UTF-8''<stem>_adaptado.pdf`.
 - **Solo para sesiones PDF** con contenido extraído. El título del archivo sale
   de `SessionResponse.filename`, sin la extensión `.pdf` y saneado.
-- **Errores:** `404 session_not_found`, `409 content_not_extracted`,
-  `409 export_unavailable`, `422 unknown_block`, `422 block_without_bbox`,
-  `422 duplicate_block_id`, `422 empty_text`, `422 text_too_long`,
-  `422 invalid_pdf` y `422 VALIDATION_ERROR`.
+- **Modos de operación:**
+  - **Stateless (default):** el payload incluye `edits` con los textos finales.
+    El backend no los persiste.
+  - **Persistido (`use_saved_edits: true`):** el backend lee los textos desde
+    `document_edits` (guardados con `PUT /documents/{id}/edits`). El campo
+    `edits` debe omitirse.
+- **Errores:** `404 session_not_found`, `404 no_saved_edits`,
+  `409 content_not_extracted`, `409 export_unavailable`, `422 unknown_block`,
+  `422 block_without_bbox`, `422 duplicate_block_id`, `422 empty_text`,
+  `422 text_too_long`, `422 invalid_pdf` y `422 VALIDATION_ERROR`.
 
 Reglas de aplicación:
 
@@ -708,9 +713,10 @@ Tamaño visible de una página del PDF.
 
 ### `ExportRequest`
 
-| Campo   | Tipo           | Requerido | Restricciones                                   |
-| ------- | -------------- | --------- | ----------------------------------------------- |
-| `edits` | `ExportEdit[]` | Sí        | Al menos un edit; los `block_id` no se repiten. |
+| Campo              | Tipo           | Requerido | Restricciones                                                     |
+| ------------------ | -------------- | --------- | ----------------------------------------------------------------- |
+| `edits`            | `ExportEdit[]` | Condicional | Textos finales de los bloques. Obligatorio a menos que `use_saved_edits` sea `true`. |
+| `use_saved_edits`  | `boolean`      | No        | Default `false`. Si es `true`, ignora `edits` y usa las ediciones persistidas en la DB. No puede ser `true` si `edits` está presente. |
 
 ### `ExportEdit`
 
@@ -1447,6 +1453,7 @@ Todas las respuestas de error tienen la forma
 | `422` | `invalid_block_id`              | El `block_id` no existe en el contenido extraído (o no hay contenido). |
 | `422` | `invalid_observation_id`        | El `observation_id` no existe en el diagnóstico (o no hay diagnóstico). |
 | `409` | `edit_save_conflict`            | No se pudieron guardar las ediciones.                                |
+| `404` | `no_saved_edits`                | Se pidió `use_saved_edits=true` pero no hay ediciones guardadas para el documento. |
 
 Mensajes actuales de los errores de aplicación:
 
@@ -1596,3 +1603,8 @@ Debe listar las 9 rutas de negocio más `/` y `/health`.
   `EditsResponse`, el enum `ObservationState`, el estado `editing` en
   `SessionStatus` y los errores `invalid_block_id`, `invalid_observation_id`
   y `edit_save_conflict`. Rutas nuevas y aditivas: ninguna ruta existente cambia.
+  - **BE-24:** se agrega el campo `use_saved_edits` (boolean, default `false`)
+  en `ExportRequest` para permitir reexportar usando las ediciones persistidas
+  en `document_edits`. Se agrega el error `no_saved_edits` (`404`). El endpoint
+  `POST /export` sigue siendo stateless cuando `use_saved_edits` es `false`
+  (comportamiento por defecto, contrato no cambia para clientes existentes).

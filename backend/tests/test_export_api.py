@@ -409,3 +409,60 @@ def test_openapi_includes_export_contract(client: TestClient) -> None:
     assert "ExportRequest" in components
     assert "ExportEdit" in components
     assert "font_size" in components["ContentBlock"]["properties"]
+
+def test_export_with_saved_edits_survives_restart(client: TestClient) -> None:
+    """
+    Criterio BE-24: subir un PDF, editarlo (vía BE-23), y exportar usando
+    use_saved_edits=true devuelve un PDF válido con los textos persistidos.
+    """
+    # 1. Crear sesión PDF y extraer
+    pdf = _make_pdf([["Texto original que sera reemplazado."]])
+    session = _create_pdf_session(client, pdf, filename="Reinicio.pdf")
+    content = _extract(client, session["session_id"])
+    block = _block_with_bbox(content, page=1)
+
+    # 2. Guardar ediciones usando el endpoint de BE-23
+    # Usamos caracteres irrepetibles (ZZZZ) porque el overlay es visual
+    # y el texto original sigue en la capa de texto (limitación conocida).
+    saved_text = "ZZZZZ ZZZZZ ZZZZZ"
+    edit_payload = {
+        "edits": [
+            {"block_id": block["id"], "text": saved_text}
+        ],
+        "observation_states": [],
+    }
+    put_response = client.put(
+        f"/api/v1/documents/{session['session_id']}/edits",
+        json=edit_payload,
+    )
+    assert put_response.status_code == 200
+
+    # 3. Exportar usando use_saved_edits=true (sin mandar edits en el payload)
+    export_response = client.post(
+        f"{API_PREFIX}/{session['session_id']}/export",
+        json={"use_saved_edits": True},
+    )
+
+    assert export_response.status_code == 200
+    assert export_response.headers["content-type"].startswith("application/pdf")
+    assert "Reinicio_adaptado.pdf" in export_response.headers["content-disposition"]
+
+    # 4. Verificar que el PDF contiene el texto nuevo
+    # (los 15 caracteres irrepetibles confirman que el overlay se dibujó)
+    with pdfplumber.open(io.BytesIO(export_response.content)) as exported:
+        extracted = exported.pages[0].extract_text() or ""
+        assert extracted.count("Z") == 15
+
+def test_export_saved_edits_not_found_returns_404(client: TestClient) -> None:
+    """Si use_saved_edits=true pero no hay ediciones guardadas, devuelve 404."""
+    pdf = _make_pdf([["Contenido sin ediciones guardadas."]])
+    session = _create_pdf_session(client, pdf)
+    _extract(client, session["session_id"])
+
+    response = client.post(
+        f"{API_PREFIX}/{session['session_id']}/export",
+        json={"use_saved_edits": True},
+    )
+
+    assert response.status_code == 404
+    assert response.json()["code"] == "no_saved_edits"

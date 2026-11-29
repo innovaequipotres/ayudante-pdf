@@ -30,6 +30,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfgen.canvas import Canvas
 
 from app.core.exceptions import AppError
+from app.models.document_edit import DocumentEdit
 from app.schemas.content import BlockType, ContentBlock, ExtractedContent
 from app.schemas.export import ExportRequest
 from app.schemas.session import SourceType
@@ -459,20 +460,63 @@ def export_pdf(*args: Any, **kwargs: Any) -> ExportResult:
             raise AppError("export_unavailable", _EXPORT_UNAVAILABLE, 409)
 
         content = content_service.get_content(db, sid)
-        edits = _validate_edits(content, payload)
+
+        # Determinar de dónde vienen las ediciones
+        if payload.use_saved_edits:
+            saved = db.query(DocumentEdit).filter(
+                DocumentEdit.document_id == sid
+            ).all()
+            if not saved:
+                raise AppError(
+                    "no_saved_edits",
+                    "No hay ediciones guardadas para este documento.",
+                    404,
+                )
+            
+            # Validar que los bloques guardados sigan siendo válidos
+            blocks_by_id = {b.id: b for b in content.blocks}
+            prepared_edits: list[_PreparedEdit] = []
+            for s in saved:
+                block = blocks_by_id.get(s.block_id)
+                if block is None:
+                    raise AppError(
+                        "unknown_block",
+                        f"El bloque guardado '{s.block_id}' ya no existe en el contenido.",
+                        422,
+                    )
+                if block.bbox is None or block.page is None:
+                    raise AppError("block_without_bbox", _BLOCK_WITHOUT_BBOX, 422)
+                
+                # Validaciones de texto (mismas que _validate_edits)
+                text = s.text.replace("\r\n", "\n").replace("\r", "\n").strip()
+                if not text:
+                    raise AppError("empty_text", _EMPTY_TEXT, 422)
+                if len(text) > _MAX_TEXT_CHARS:
+                    raise AppError("text_too_long", _TEXT_TOO_LONG, 422)
+                
+                prepared_edits.append(_PreparedEdit(block=block, text=text))
+            edits_to_apply = prepared_edits
+        else:
+            if not payload.edits:
+                raise AppError(
+                    "missing_edits",
+                    "Se requieren ediciones en la solicitud.",
+                    422,
+                )
+            edits_to_apply = _validate_edits(content, payload)
 
         raw = cast(bytes, session_service.get_raw_content(db, sid))
         reader, page_sizes = _read_pdf(raw)
 
-        for edit in edits:
+        for edit in edits_to_apply:
             page = edit.block.page
             if page is None or page < 1 or page > len(page_sizes):
                 raise AppError("block_without_bbox", _BLOCK_WITHOUT_BBOX, 422)
 
-        overlay = _build_overlay(page_sizes, edits)
+        overlay = _build_overlay(page_sizes, edits_to_apply)
         edited_pages = {
             edit.block.page
-            for edit in edits
+            for edit in edits_to_apply
             if edit.block.page is not None
         }
         exported = _merge_overlay(reader, overlay, edited_pages)
