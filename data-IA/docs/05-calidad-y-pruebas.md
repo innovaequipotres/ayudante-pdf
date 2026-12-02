@@ -80,7 +80,7 @@ Con 30 casos se detectan diferencias grandes, no mejoras pequeñas.
 
 ### 3.4 Registro
 
-Una fila por respuesta en un CSV dentro de `data/evaluation/`:
+Una fila por respuesta en un CSV dentro de `data-IA/evaluation/`:
 
 `fecha`, `material`, `bloque`, `regla`, `modelo`, `version_prompt`,
 `controles_ok`, `segundos`, `revisor`, `fidelidad`, `claridad`, `barrera`, `uso`,
