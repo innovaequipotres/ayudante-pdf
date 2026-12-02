@@ -1,4 +1,4 @@
-# data/
+# data-IA/
 
 Espacio de trabajo del área de **Data** de Lumi.
 
@@ -24,7 +24,7 @@ alimentan las propuestas para Lumi.
 ## Estructura prevista
 
 ```
-data/
+data-IA/
 ├── README.md        # este archivo
 ├── docs/            # documentación de Data
 ├── evaluation/      # resultados de pruebas y, más adelante, materiales etiquetados
