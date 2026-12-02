@@ -31,7 +31,7 @@ queda para el MVP** y **qué falta validar**.
   los documentos PDF son "documentos no web" y se encuadran en el capítulo 10
   de **EN 301 549**.
 - La ponderación **10 / 4 / 1 con tope de 30 por regla** queda como
-  **propuesta a calibrar** con el set de evaluación de `data/`.
+  **propuesta a calibrar** con el set de evaluación de `data-IA/`.
 - MVP propuesto: las **4 reglas de texto y estructura** más las **2 reglas de
   imagen con salvedades**. Las reglas de IA quedan como análisis complementario
   y no deberían afectar el puntaje del MVP.
@@ -382,7 +382,7 @@ equipo para poder avanzar.
 
 Criterios para calibrar más adelante:
 
-1. Correr el escáner sobre el set de evaluación de `data/` y comparar contra
+1. Correr el escáner sobre el set de evaluación de `data-IA/` y comparar contra
    las etiquetas manuales.
 2. Revisar si una barrera aislada debe llevar el puntaje por debajo de 90.
 3. Revisar si el tope de 30 por regla esconde problemas sistémicos.
@@ -513,4 +513,4 @@ Mientras no se calibre, el diagnóstico mantiene el aviso
    `backend/app/scanner/scoring.py`.
 4. Actualizar la ficha de este documento y su registro de cambios.
 5. Actualizar o agregar el test que fija el umbral.
-6. Ejecutar `pytest` y revisar el impacto en el set de evaluación de `data/`.
+6. Ejecutar `pytest` y revisar el impacto en el set de evaluación de `data-IA/`.
