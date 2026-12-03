@@ -40,8 +40,51 @@ export interface SessionResponse {
   source_type: "pdf" | "text";
   filename: string | null;
   size_bytes: number | null;
-  status: "uploaded" | "extracted" | "analyzed" | "completed";
+  status: "uploaded" | "extracted" | "analyzed" | "editing" | "completed";
   created_at: string;
+}
+
+export interface DocumentResponse {
+  id: string;
+  owner_id: string;
+  folder_id: string | null;
+  source_type: "pdf" | "text";
+  filename: string | null;
+  size_bytes: number;
+  status: SessionResponse["status"];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FolderResponse {
+  id: string;
+  owner_id: string;
+  parent_id: string | null;
+  name: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DocumentUpdatePayload {
+  filename?: string | null;
+  folder_id?: string | null;
+}
+
+export interface DocumentEditsResponse {
+  document_id: string;
+  edits: ExportEdit[];
+  observation_states: {
+    observation_id: string;
+    state: "pending" | "applied" | "ignored";
+  }[];
+}
+
+export interface DocumentEditsPayload {
+  edits: ExportEdit[];
+  observation_states: {
+    observation_id: string;
+    state: "pending" | "applied" | "ignored";
+  }[];
 }
 
 export interface TextInput {
@@ -277,6 +320,36 @@ export const api = {
   getSession: (sessionId: string): Promise<SessionResponse> => {
     return fetchApi<SessionResponse>(`/sessions/${sessionId}`);
   },
+
+  listDocuments: (): Promise<DocumentResponse[]> =>
+    fetchApi<DocumentResponse[]>("/documents"),
+
+  listFolders: (): Promise<FolderResponse[]> =>
+    fetchApi<FolderResponse[]>("/folders"),
+
+  getDocument: (documentId: string): Promise<DocumentResponse> =>
+    fetchApi<DocumentResponse>(`/documents/${documentId}`),
+
+  updateDocument: (
+    documentId: string,
+    payload: DocumentUpdatePayload,
+  ): Promise<DocumentResponse> =>
+    fetchApi<DocumentResponse>(`/documents/${documentId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  getDocumentEdits: (documentId: string): Promise<DocumentEditsResponse> =>
+    fetchApi<DocumentEditsResponse>(`/documents/${documentId}/edits`),
+
+  saveDocumentEdits: (
+    documentId: string,
+    payload: DocumentEditsPayload,
+  ): Promise<DocumentEditsResponse> =>
+    fetchApi<DocumentEditsResponse>(`/documents/${documentId}/edits`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
 
   extractContent: (sessionId: string): Promise<ExtractedContent> => {
     return fetchApi<ExtractedContent>(`/sessions/${sessionId}/extract`, {

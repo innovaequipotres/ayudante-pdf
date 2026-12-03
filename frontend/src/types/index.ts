@@ -17,8 +17,9 @@ export interface LumiDocument {
   subject: string;
   size: string;
   date: string;
-  status: "Analizado" | "En edición" | "Procesando" | "Guardado";
+  status: "Analizado" | "Adaptado" | "En edición" | "Procesando" | "Guardado";
   folderId: string | null;
+  fileType?: "PDF" | "Texto";
   originalContent: string;
   modifiedContent: string;
 }
