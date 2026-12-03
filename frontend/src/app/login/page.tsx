@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import AuthShell from "@/components/auth/AuthShell";
-import LoginForm from "@/components/auth/LoginForm";
+import AuthView from "@/components/auth/AuthView";
 
 export const metadata: Metadata = {
   title: "Iniciar sesión | LUMI",
@@ -9,9 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function LoginPage() {
-  return (
-    <AuthShell message="Transformá tus materiales educativos en experiencias accesibles, claras e inclusivas para cada estudiante con el apoyo de IA.">
-      <LoginForm />
-    </AuthShell>
-  );
+  return <AuthView initialMode="login" />;
 }

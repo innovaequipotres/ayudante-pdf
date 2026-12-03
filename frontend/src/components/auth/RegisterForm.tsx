@@ -3,10 +3,14 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
+import { ArrowLeft } from "lucide-react";
 import PasswordField from "@/components/auth/PasswordField";
 import TextField from "@/components/auth/TextField";
 import { isValidEmail } from "@/components/auth/auth-validation";
+import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
+import { ApiError } from "@/services";
+import { useAuthStore } from "@/store/useAuthStore";
 
 interface RegisterValues {
   firstName: string;
@@ -21,8 +25,14 @@ interface RegisterValues {
 type RegisterField = keyof RegisterValues;
 type RegisterErrors = Partial<Record<RegisterField, string>>;
 
-export default function RegisterForm() {
+interface RegisterFormProps {
+  onLogin: () => void;
+}
+
+export default function RegisterForm({ onLogin }: RegisterFormProps) {
   const router = useRouter();
+  const signUp = useAuthStore((state) => state.signUp);
+  const isSubmitting = useAuthStore((state) => state.isSubmitting);
   const [values, setValues] = useState<RegisterValues>({
     firstName: "",
     lastName: "",
@@ -33,7 +43,7 @@ export default function RegisterForm() {
     receiveNews: false,
   });
   const [errors, setErrors] = useState<RegisterErrors>({});
-  const [helpNotice, setHelpNotice] = useState("");
+  const [formError, setFormError] = useState("");
 
   function updateText(
     field: Exclude<RegisterField, "acceptedTerms" | "receiveNews">,
@@ -41,9 +51,10 @@ export default function RegisterForm() {
   ) {
     setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
+    setFormError("");
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextErrors: RegisterErrors = {};
 
@@ -81,47 +92,68 @@ export default function RegisterForm() {
       return;
     }
 
-    router.push("/inicio");
+    try {
+      await signUp({
+        first_name: values.firstName.trim(),
+        last_name: values.lastName.trim(),
+        phone: values.phone.trim(),
+        email: values.email.trim(),
+        password: values.password,
+      });
+      router.replace("/inicio");
+    } catch (error) {
+      setFormError(
+        error instanceof ApiError && error.code === "email_already_registered"
+          ? "Ya existe una cuenta con ese correo electrónico."
+          : error instanceof ApiError && error.code === "VALIDATION_ERROR"
+            ? "Revisá los datos ingresados e intentá de nuevo."
+            : error instanceof ApiError && error.status < 500
+              ? error.message
+              : "No pudimos crear tu cuenta. Revisá tu conexión e intentá de nuevo.",
+      );
+    }
   }
 
   return (
     <div>
-      <p className="text-sm font-bold uppercase text-blue-700">
-        Un primer paso
-      </p>
-      <h1 id="auth-heading" className="page-title mt-2">
+      <Link
+        href="/"
+        className="mb-6 inline-flex min-h-8 items-center gap-2 text-sm font-medium text-[#14203C] hover:text-[#465BFF]"
+      >
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        Volver
+      </Link>
+      <h1 id="auth-heading" className="page-title">
         Crear cuenta
       </h1>
-      <p className="page-subtitle mt-2">
-        Sumate a una comunidad que crea materiales para aprender sin barreras.
+      <p className="page-subtitle mt-1.5">
+        Crea una cuenta para continuar en Lumi
       </p>
 
       <form
         noValidate
         onSubmit={handleSubmit}
         aria-labelledby="auth-heading"
-        className="mt-6 space-y-4"
+        className="mt-5 space-y-3"
       >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField
-            id="firstName"
-            label="Nombre"
-            placeholder="Ingresa tu nombre"
-            autoComplete="given-name"
-            value={values.firstName}
-            error={errors.firstName}
-            onChange={(value) => updateText("firstName", value)}
-          />
-          <TextField
-            id="lastName"
-            label="Apellido"
-            placeholder="Ingresa tu apellido"
-            autoComplete="family-name"
-            value={values.lastName}
-            error={errors.lastName}
-            onChange={(value) => updateText("lastName", value)}
-          />
-        </div>
+        <TextField
+          id="firstName"
+          label="Nombre"
+          placeholder="Ingresa tu nombre"
+          autoComplete="given-name"
+          value={values.firstName}
+          error={errors.firstName}
+          onChange={(value) => updateText("firstName", value)}
+        />
+        <TextField
+          id="lastName"
+          label="Apellido"
+          placeholder="Ingresa tu apellido"
+          autoComplete="family-name"
+          value={values.lastName}
+          error={errors.lastName}
+          onChange={(value) => updateText("lastName", value)}
+        />
         <TextField
           id="phone"
           label="Teléfono"
@@ -152,111 +184,88 @@ export default function RegisterForm() {
           onChange={(value) => updateText("password", value)}
         />
 
-        <div className="space-y-3 pt-1">
+        <div className="space-y-2 pt-1">
           <div>
-            <label
-              htmlFor="acceptedTerms"
-              className="flex cursor-pointer items-start gap-2.5 text-sm leading-5 text-slate-700"
-            >
-              <input
-                id="acceptedTerms"
-                name="acceptedTerms"
-                type="checkbox"
-                checked={values.acceptedTerms}
-                aria-invalid={Boolean(errors.acceptedTerms)}
-                aria-describedby={
-                  errors.acceptedTerms ? "acceptedTerms-error" : undefined
-                }
-                onChange={(event) => {
-                  const acceptedTerms = event.currentTarget.checked;
-                  setValues((current) => ({ ...current, acceptedTerms }));
-                  setErrors((current) => ({
-                    ...current,
-                    acceptedTerms: undefined,
-                  }));
-                }}
-                className="mt-0.5 size-4 shrink-0 accent-blue-600 focus-visible:outline-blue-600"
-              />
-              <span>
-                He leído y acepto términos y condiciones{" "}
-                <span aria-hidden="true" className="text-rose-700">
-                  *
+            <Checkbox
+              id="acceptedTerms"
+              name="acceptedTerms"
+              checked={values.acceptedTerms}
+              aria-invalid={Boolean(errors.acceptedTerms)}
+              aria-describedby={
+                errors.acceptedTerms ? "acceptedTerms-error" : undefined
+              }
+              onChange={(event) => {
+                const acceptedTerms = event.currentTarget.checked;
+                setValues((current) => ({ ...current, acceptedTerms }));
+                setErrors((current) => ({
+                  ...current,
+                  acceptedTerms: undefined,
+                }));
+              }}
+              containerClassName="gap-2.5 text-xs leading-5"
+              className="mt-0.5 size-3.5"
+              label={
+                <span>
+                  He leído y acepto{" "}
+                  <span className="text-[#2563EB] underline underline-offset-2">
+                    términos y condiciones
+                  </span>
+                  <span aria-hidden="true" className="text-rose-700">
+                    *
+                  </span>
                 </span>
-              </span>
-            </label>
+              }
+            />
             {errors.acceptedTerms && (
               <p
                 id="acceptedTerms-error"
                 role="alert"
-                className="ml-6 mt-1 text-sm font-medium text-rose-700"
+                className="ml-6 mt-1 text-xs font-medium text-rose-700"
               >
                 {errors.acceptedTerms}
               </p>
             )}
           </div>
-          <label
-            htmlFor="receiveNews"
-            className="flex cursor-pointer items-start gap-2.5 text-sm leading-5 text-slate-700"
-          >
-            <input
-              id="receiveNews"
-              name="receiveNews"
-              type="checkbox"
-              checked={values.receiveNews}
-              onChange={(event) => {
-                const receiveNews = event.currentTarget.checked;
-                setValues((current) => ({ ...current, receiveNews }));
-              }}
-              className="mt-0.5 size-4 shrink-0 accent-blue-600 focus-visible:outline-blue-600"
-            />
-            <span>Deseo recibir novedades de LUMI</span>
-          </label>
+          <Checkbox
+            id="receiveNews"
+            name="receiveNews"
+            checked={values.receiveNews}
+            onChange={(event) => {
+              const receiveNews = event.currentTarget.checked;
+              setValues((current) => ({ ...current, receiveNews }));
+            }}
+            containerClassName="gap-2.5 text-xs leading-5"
+            className="mt-0.5 size-3.5"
+            label="Deseo recibir novedades de LUMI."
+          />
         </div>
 
-        <div className="grid gap-3 pt-1 sm:grid-cols-2">
-          <button
-            type="submit"
-            className="min-h-12 rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-blue-600"
-          >
-            Crear cuenta
-          </button>
-          <Link
-            href="/login"
-            className="inline-flex min-h-12 items-center justify-center rounded-lg border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 focus-visible:outline-blue-600"
+        {formError && (
+          <p role="alert" className="text-sm font-medium text-rose-700">
+            {formError}
+          </p>
+        )}
+
+        <div className="grid gap-2 pt-1 sm:grid-cols-2">
+          <Button
+            type="button"
+            variant="lumi-outline"
+            onClick={onLogin}
+            disabled={isSubmitting}
+            className="min-h-10 rounded-md px-3 py-2 text-xs"
           >
             Iniciar sesión
-          </Link>
+          </Button>
+          <Button
+            type="submit"
+            variant="lumi-primary"
+            disabled={isSubmitting}
+            className="min-h-10 rounded-md px-3 py-2 text-xs"
+          >
+            {isSubmitting ? "Creando cuenta..." : "Crear cuenta"}
+          </Button>
         </div>
       </form>
-
-      <div className="my-5 flex items-center gap-4" aria-hidden="true">
-        <span className="h-px flex-1 bg-slate-200" />
-        <span className="text-xs font-medium text-slate-500">o también</span>
-        <span className="h-px flex-1 bg-slate-200" />
-      </div>
-      <GoogleAuthButton label="Registrarse con Google" />
-
-      <p className="mt-6 text-center text-sm text-slate-600">
-        ¿Necesitas ayuda con Lumi?{" "}
-        <button
-          type="button"
-          onClick={() =>
-            setHelpNotice(
-              "Para recibir ayuda, contactá al equipo de LUMI cuando el canal de soporte esté disponible.",
-            )
-          }
-          className="rounded-sm font-semibold text-blue-700 underline-offset-4 hover:underline"
-        >
-          Clickea aquí
-        </button>
-      </p>
-      <p
-        role="status"
-        aria-live="polite"
-        className="mt-2 min-h-5 text-center text-sm text-slate-600"
-      >
-        {helpNotice}
-      </p>
     </div>
   );
 }

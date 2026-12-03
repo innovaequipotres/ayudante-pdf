@@ -3,10 +3,13 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
+import { ArrowLeft } from "lucide-react";
 import PasswordField from "@/components/auth/PasswordField";
 import TextField from "@/components/auth/TextField";
 import { isValidEmail } from "@/components/auth/auth-validation";
+import { Button } from "@/components/ui/Button";
+import { ApiError } from "@/services";
+import { useAuthStore } from "@/store/useAuthStore";
 
 interface LoginValues {
   email: string;
@@ -15,22 +18,28 @@ interface LoginValues {
 
 type LoginErrors = Partial<Record<keyof LoginValues, string>>;
 
-export default function LoginForm() {
+interface LoginFormProps {
+  onRegister: () => void;
+}
+
+export default function LoginForm({ onRegister }: LoginFormProps) {
   const router = useRouter();
+  const signIn = useAuthStore((state) => state.signIn);
+  const isSubmitting = useAuthStore((state) => state.isSubmitting);
   const [values, setValues] = useState<LoginValues>({
     email: "",
     password: "",
   });
   const [errors, setErrors] = useState<LoginErrors>({});
-  const [notice, setNotice] = useState("");
+  const [formError, setFormError] = useState("");
 
   function updateValue(field: keyof LoginValues, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
-    setNotice("");
+    setFormError("");
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextErrors: LoginErrors = {};
 
@@ -50,26 +59,41 @@ export default function LoginForm() {
       return;
     }
 
-    router.push("/inicio");
+    try {
+      await signIn(values);
+      router.replace("/inicio");
+    } catch (error) {
+      setFormError(
+        error instanceof ApiError && error.code === "invalid_credentials"
+          ? "El correo electrónico o la contraseña no coinciden."
+          : error instanceof ApiError && error.status < 500
+            ? error.message
+            : "No pudimos iniciar sesión. Revisá tu conexión e intentá de nuevo.",
+      );
+    }
   }
 
   return (
     <div>
-      <p className="text-sm font-bold uppercase text-blue-700">
-        Tu espacio de trabajo
-      </p>
-      <h1 id="auth-heading" className="page-title mt-2">
+      <Link
+        href="/"
+        className="mb-6 inline-flex min-h-8 items-center gap-2 text-sm font-medium text-[#14203C] hover:text-[#465BFF]"
+      >
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        Volver
+      </Link>
+      <h1 id="auth-heading" className="page-title">
         Iniciar sesión
       </h1>
-      <p className="page-subtitle mt-2">
-        Ingresá a tu cuenta para continuar con tus materiales.
+      <p className="page-subtitle mt-1.5">
+        Iniciá sesión para continuar en Lumi
       </p>
 
       <form
         noValidate
         onSubmit={handleSubmit}
         aria-labelledby="auth-heading"
-        className="mt-8 space-y-5"
+        className="mt-5 space-y-3"
       >
         <TextField
           id="email"
@@ -90,65 +114,34 @@ export default function LoginForm() {
             error={errors.password}
             onChange={(value) => updateValue("password", value)}
           />
-          <div className="mt-2 text-right">
-            <button
-              type="button"
-              onClick={() =>
-                setNotice(
-                  "La recuperación de contraseña estará disponible cuando se conecte el servicio de correo.",
-                )
-              }
-              className="rounded-sm text-sm font-semibold text-blue-700 underline-offset-4 hover:underline"
-            >
-              ¿Olvidaste tu contraseña?
-            </button>
-          </div>
         </div>
 
-        <p
-          role="status"
-          aria-live="polite"
-          className="min-h-5 text-sm text-slate-600"
-        >
-          {notice}
-        </p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <button
+        {formError && (
+          <p role="alert" className="text-sm font-medium text-rose-700">
+            {formError}
+          </p>
+        )}
+
+        <div className="grid gap-2 pt-2 sm:grid-cols-2">
+          <Button
             type="submit"
-            className="min-h-12 rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-blue-600"
+            variant="lumi-primary"
+            disabled={isSubmitting}
+            className="min-h-10 rounded-md px-3 py-2 text-xs"
           >
-            Iniciar sesión
-          </button>
-          <Link
-            href="/registro"
-            className="inline-flex min-h-12 items-center justify-center rounded-lg border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 focus-visible:outline-blue-600"
+            {isSubmitting ? "Ingresando..." : "Iniciar sesión"}
+          </Button>
+          <Button
+            type="button"
+            variant="lumi-outline"
+            onClick={onRegister}
+            disabled={isSubmitting}
+            className="min-h-10 rounded-md px-3 py-2 text-xs"
           >
             Crear cuenta
-          </Link>
+          </Button>
         </div>
       </form>
-
-      <div className="my-6 flex items-center gap-4" aria-hidden="true">
-        <span className="h-px flex-1 bg-slate-200" />
-        <span className="text-xs font-medium text-slate-500">o también</span>
-        <span className="h-px flex-1 bg-slate-200" />
-      </div>
-      <GoogleAuthButton label="Continuar con Google" />
-
-      <p className="mt-8 text-center text-sm text-slate-600">
-        ¿Necesitas ayuda con Lumi?{" "}
-        <button
-          type="button"
-          onClick={() =>
-            setNotice(
-              "Para recibir ayuda, contactá al equipo de LUMI cuando el canal de soporte esté disponible.",
-            )
-          }
-          className="rounded-sm font-semibold text-blue-700 underline-offset-4 hover:underline"
-        >
-          Clickea aquí
-        </button>
-      </p>
     </div>
   );
 }

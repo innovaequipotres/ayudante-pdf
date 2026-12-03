@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import AuthShell from "@/components/auth/AuthShell";
-import RegisterForm from "@/components/auth/RegisterForm";
+import AuthView from "@/components/auth/AuthView";
 
 export const metadata: Metadata = {
   title: "Crear cuenta | LUMI",
@@ -9,9 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function RegisterPage() {
-  return (
-    <AuthShell message="Unite a la comunidad docente que diseña aulas sin barreras. Analizá, adaptá y compartí tus materiales en minutos.">
-      <RegisterForm />
-    </AuthShell>
-  );
+  return <AuthView initialMode="register" />;
 }
