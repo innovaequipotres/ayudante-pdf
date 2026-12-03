@@ -1,3 +1,5 @@
+import { getAuthToken } from "./auth-token";
+
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000/api/v1";
 const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
@@ -5,6 +7,32 @@ const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
 export interface ErrorResponse {
   code: string;
   message: string;
+}
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  full_name: string;
+  role: string;
+  created_at: string;
+}
+
+export interface AuthResponse {
+  access_token: string;
+  token_type: "bearer";
+  expires_in: number;
+  user: AuthUser;
+}
+
+export interface LoginPayload {
+  email: string;
+  password: string;
+}
+
+export interface RegisterPayload extends LoginPayload {
+  first_name: string;
+  last_name: string;
+  phone?: string | null;
 }
 
 export interface SessionResponse {
@@ -174,12 +202,15 @@ async function fetchApi<T>(
 ): Promise<T> {
   const url = `${API_BASE}${path}`;
 
-  const headers: HeadersInit = {
-    ...(options.headers ?? {}),
-  };
+  const headers = new Headers(options.headers);
 
   if (!(options.body instanceof FormData)) {
-    (headers as Record<string, string>)["Content-Type"] = "application/json";
+    headers.set("Content-Type", "application/json");
+  }
+
+  const token = getAuthToken();
+  if (token && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token}`);
   }
 
   const response = await fetch(url, {
@@ -213,6 +244,20 @@ async function fetchApi<T>(
 }
 
 export const api = {
+  login: (payload: LoginPayload): Promise<AuthResponse> =>
+    fetchApi<AuthResponse>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  register: (payload: RegisterPayload): Promise<AuthResponse> =>
+    fetchApi<AuthResponse>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  getCurrentUser: (): Promise<AuthUser> => fetchApi<AuthUser>("/auth/me"),
+
   createSessionFromFile: (file: File): Promise<SessionResponse> => {
     const formData = new FormData();
     formData.append("file", file);
