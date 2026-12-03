@@ -33,6 +33,7 @@ const FILTERS: StatusFilter[] = [
 
 const STATUS_STYLES: Record<HistoryStatus, string> = {
   Analizado: "bg-emerald-100 text-emerald-800",
+  Adaptado: "bg-violet-100 text-violet-800",
   "En edición": "bg-blue-100 text-blue-800",
   Procesando: "bg-amber-100 text-amber-800",
   Guardado: "bg-fuchsia-100 text-fuchsia-800",

@@ -1,5 +1,6 @@
 import type {
   SessionResponse,
+  DocumentResponse,
   ExtractedContent,
   ContentBlock,
   Diagnosis,
@@ -143,8 +144,39 @@ export function mapSessionToDocument(
     date: formatDate(session.created_at),
     status: mapSessionStatus(session.status),
     folderId: null,
+    fileType: session.source_type === "pdf" ? "PDF" : "Texto",
     originalContent,
     modifiedContent: originalContent,
+  };
+}
+
+export function mapDocumentResponseToDocument(
+  document: DocumentResponse,
+  extracted?: ExtractedContent,
+  hasAppliedEdits = false,
+): LumiDocument {
+  const mapped = mapSessionToDocument(
+    {
+      session_id: document.id,
+      source_type: document.source_type,
+      filename: document.filename,
+      size_bytes: document.size_bytes,
+      status: document.status,
+      created_at: document.created_at,
+    },
+    extracted,
+  );
+
+  return {
+    ...mapped,
+    date: formatDateTime(document.created_at),
+    status:
+      document.status === "editing"
+        ? "En edición"
+        : hasAppliedEdits
+          ? "Adaptado"
+          : mapped.status,
+    folderId: document.folder_id,
   };
 }
 
@@ -158,9 +190,27 @@ function mapSessionStatus(
     case "analyzed":
     case "completed":
       return "Analizado";
+    case "editing":
+      return "En edición";
     default:
       return "Procesando";
   }
+}
+
+function formatDateTime(isoString: string): string {
+  const date = new Date(isoString);
+  const parts = new Intl.DateTimeFormat("es-AR", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((item) => item.type === type)?.value ?? "";
+
+  return `${part("day")} ${part("month").replace(".", "")} ${part("year")} - ${part("hour")}:${part("minute")}`;
 }
 
 export function mapDiagnosisToResult(

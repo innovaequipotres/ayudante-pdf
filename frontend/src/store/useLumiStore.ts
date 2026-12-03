@@ -11,6 +11,7 @@ import { DEMO_MOCKS } from "@/lib/demoMocks";
 import {
   USE_MOCKS,
   mapDiagnosisToResult,
+  mapDocumentResponseToDocument,
   mapSessionToDocument,
 } from "@/services";
 import type { Barrier, DiagnosticResult, Folder, LumiDocument } from "@/types";
@@ -31,6 +32,8 @@ interface LumiStore {
   activeDocument: LumiDocument | null;
   activeDiagnostic: DiagnosticResult | null;
   isLoading: boolean;
+  isDocumentsLoading: boolean;
+  documentsError: string | null;
   error: string | null;
   currentSessionId: string | null;
 
@@ -53,6 +56,9 @@ interface LumiStore {
     folderId: string | null,
   ) => void;
   renameDocument: (id: string, name: string) => void;
+  renameDocumentOnServer: (id: string, name: string) => Promise<void>;
+  loadDocuments: () => Promise<void>;
+  removeDocument: (id: string) => void;
   saveDocumentEdits: (
     id: string,
     modifiedContent: string,
@@ -84,14 +90,16 @@ const initialActiveDocument =
 
 export const useLumiStore = create<LumiStore>((set, get) => ({
   user: mockUser,
-  documents: mockDocuments,
-  folders: mockFolders,
-  diagnostics: [mockDiagnostic],
+  documents: USE_MOCKS ? mockDocuments : [],
+  folders: USE_MOCKS ? mockFolders : [],
+  diagnostics: USE_MOCKS ? [mockDiagnostic] : [],
   pendingUpload: null,
   activeFileUrl: null,
   activeDocument: initialActiveDocument,
   activeDiagnostic: initialActiveDocument ? mockDiagnostic : null,
   isLoading: false,
+  isDocumentsLoading: false,
+  documentsError: null,
   error: null,
   currentSessionId: null,
 
@@ -329,6 +337,155 @@ export const useLumiStore = create<LumiStore>((set, get) => ({
             : state.activeDocument,
       };
     }),
+
+  renameDocumentOnServer: async (id, name) => {
+    const cleanName = name.trim();
+    if (!cleanName) return;
+
+    if (USE_MOCKS || !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id)) {
+      get().renameDocument(id, cleanName);
+      return;
+    }
+
+    const { api } = await import("@/services");
+    const updated = await api.updateDocument(id, { filename: cleanName });
+    set((state) => {
+      const documents = state.documents.map((document) =>
+        document.id === id
+          ? { ...document, name: updated.filename ?? cleanName }
+          : document,
+      );
+
+      return {
+        documents,
+        activeDocument:
+          state.activeDocument?.id === id
+            ? (documents.find((document) => document.id === id) ?? null)
+            : state.activeDocument,
+      };
+    });
+  },
+
+  loadDocuments: async () => {
+    if (USE_MOCKS) return;
+
+    set({ isDocumentsLoading: true, documentsError: null });
+
+    try {
+      const { api } = await import("@/services");
+      const [remoteDocuments, remoteFolders] = await Promise.all([
+        api.listDocuments(),
+        api.listFolders(),
+      ]);
+      const pdfDocuments = remoteDocuments.filter(
+        (document) => document.source_type === "pdf",
+      );
+      const mappedDocuments = pdfDocuments.map((document) =>
+        mapDocumentResponseToDocument(document),
+      );
+      const recentDetails = await Promise.all(
+        pdfDocuments.slice(0, 4).map(async (remoteDocument) => {
+          const [content, diagnosis, edits] = await Promise.all([
+            api.getContent(remoteDocument.id).catch(() => null),
+            api.getDiagnosis(remoteDocument.id).catch(() => null),
+            api.getDocumentEdits(remoteDocument.id).catch(() => null),
+          ]);
+          const hasAppliedEdits = Boolean(
+            edits?.edits.length ||
+            edits?.observation_states.some((item) => item.state === "applied"),
+          );
+          const document = mapDocumentResponseToDocument(
+            remoteDocument,
+            content ?? undefined,
+            hasAppliedEdits,
+          );
+          const diagnostic =
+            content && diagnosis
+              ? mapDiagnosisToResult(diagnosis, content)
+              : null;
+
+          if (diagnostic && edits) {
+            const states = new Map(
+              edits.observation_states.map((item) => [
+                item.observation_id,
+                item.state,
+              ]),
+            );
+            diagnostic.barriers = diagnostic.barriers.map((barrier) => {
+              const state = states.get(barrier.id);
+              const savedText = edits.edits.find(
+                (item) => item.block_id === barrier.blockId,
+              )?.text;
+              return state
+                ? {
+                    ...barrier,
+                    suggestion: savedText ?? barrier.suggestion,
+                    status:
+                      state === "applied"
+                        ? "Aplicada"
+                        : state === "ignored"
+                          ? "Ignorada"
+                          : "Pendiente",
+                  }
+                : savedText
+                  ? { ...barrier, suggestion: savedText, status: "Aplicada" }
+                  : barrier;
+            });
+          }
+
+          return { document, diagnostic };
+        }),
+      );
+      const folderColors = [
+        "#8B5CF6",
+        "#3B82F6",
+        "#22C55E",
+        "#F97316",
+        "#EC4899",
+      ];
+      const documentDetails = new Map(
+        recentDetails.map((item) => [item.document.id, item]),
+      );
+
+      set({
+        documents: mappedDocuments.map((document) => {
+          const details = documentDetails.get(document.id);
+          return details ? { ...document, ...details.document } : document;
+        }),
+        diagnostics: recentDetails.flatMap((item) =>
+          item.diagnostic ? [item.diagnostic] : [],
+        ),
+        folders: remoteFolders.map((folder, index) => ({
+          id: folder.id,
+          name: folder.name,
+          color: folderColors[index % folderColors.length],
+        })),
+        isDocumentsLoading: false,
+      });
+    } catch (error) {
+      set({
+        isDocumentsLoading: false,
+        documentsError:
+          error instanceof Error
+            ? error.message
+            : "No se pudieron cargar tus documentos.",
+      });
+    }
+  },
+
+  removeDocument: (id) =>
+    set((state) => ({
+      documents: state.documents.filter((document) => document.id !== id),
+      diagnostics: state.diagnostics.filter(
+        (diagnostic) => diagnostic.documentId !== id,
+      ),
+      activeDocument:
+        state.activeDocument?.id === id ? null : state.activeDocument,
+      activeDiagnostic:
+        state.activeDiagnostic?.documentId === id
+          ? null
+          : state.activeDiagnostic,
+    })),
 
   saveDocumentEdits: (id, modifiedContent, barriers) =>
     set((state) => {

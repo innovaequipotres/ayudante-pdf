@@ -32,7 +32,7 @@ import { SuggestionCard } from "@/components/editor/SuggestionCard";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useLumiStore } from "@/store/useLumiStore";
-import { USE_MOCKS } from "@/services";
+import { api, USE_MOCKS } from "@/services";
 import type { Barrier, LumiDocument } from "@/types";
 import type { AdaptationType, Category, ExportEdit } from "@/services";
 
@@ -220,6 +220,10 @@ function buildExportEdits(barriers: Barrier[]): ExportEdit[] {
     }));
 }
 
+function isUuid(value: string): boolean {
+  return /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(value);
+}
+
 export default function EditarDocumentoPage() {
   const { id } = useParams<{ id: string }>();
   const document = useLumiStore((state) =>
@@ -313,6 +317,7 @@ function EditorWorkspace({
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
   const [pdfPreviewPageCount, setPdfPreviewPageCount] = useState(0);
   const [notice, setNotice] = useState("");
+  const [isSavingChanges, setIsSavingChanges] = useState(false);
   const [adaptingBarrierId, setAdaptingBarrierId] = useState<string | null>(
     null,
   );
@@ -656,31 +661,75 @@ function EditorWorkspace({
     setNotice("Se rehizo el cambio.");
   }
 
-  function handleSaveChanges() {
+  async function handleSaveChanges() {
     const currentContent = syncEditorContentFromDom();
-    saveDocumentEdits(document.id, currentContent, cloneBarriers(barriers));
-    setSavedContent(currentContent);
-    setSavedBarriers(cloneBarriers(barriers));
-    setSavedName(document.name);
-    setNotice("Se guardaron los cambios en esta sesión.");
+    const currentBarriers = cloneBarriers(barriers);
+    setIsSavingChanges(true);
+
+    try {
+      await persistDocumentEdits(document.id, currentBarriers);
+      saveDocumentEdits(document.id, currentContent, currentBarriers);
+      setSavedContent(currentContent);
+      setSavedBarriers(currentBarriers);
+      setSavedName(document.name);
+      setNotice(
+        USE_MOCKS
+          ? "Se guardaron los cambios en esta sesión."
+          : "Se guardaron los cambios en el documento.",
+      );
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? `No se pudieron sincronizar los cambios: ${error.message}`
+          : "No se pudieron sincronizar los cambios. Volvé a intentarlo.",
+      );
+    } finally {
+      setIsSavingChanges(false);
+    }
   }
 
-  function handleSaveToFolder(name: string, folderId: string | null) {
+  async function handleSaveToFolder(name: string, folderId: string | null) {
     const currentContent = syncEditorContentFromDom();
     const currentBarriers = cloneBarriers(barriers);
 
-    saveDocumentEdits(document.id, currentContent, currentBarriers);
-    saveDocumentToFolder(document.id, name, folderId);
-    setSavedContent(currentContent);
-    setSavedBarriers(currentBarriers);
-    setSavedName(name);
-    setIsExportModalOpen(false);
-    setNotice(`Se guardó "${name}" en Mis documentos.`);
-    router.push(
-      folderId
-        ? `/archivos?folderId=${encodeURIComponent(folderId)}`
-        : "/archivos",
-    );
+    try {
+      await persistDocumentEdits(document.id, currentBarriers);
+      saveDocumentEdits(document.id, currentContent, currentBarriers);
+      saveDocumentToFolder(document.id, name, folderId);
+      setSavedContent(currentContent);
+      setSavedBarriers(currentBarriers);
+      setSavedName(name);
+      setIsExportModalOpen(false);
+      setNotice(`Se guardó "${name}" en Mis documentos.`);
+      router.push(
+        folderId
+          ? `/archivos?folderId=${encodeURIComponent(folderId)}`
+          : "/archivos",
+      );
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? `No se pudieron sincronizar los cambios: ${error.message}`
+          : "No se pudieron sincronizar los cambios. Volvé a intentarlo.",
+      );
+    }
+  }
+
+  async function persistDocumentEdits(id: string, currentBarriers: Barrier[]) {
+    if (USE_MOCKS || !isUuid(id)) return;
+
+    await api.saveDocumentEdits(id, {
+      edits: buildExportEdits(currentBarriers),
+      observation_states: currentBarriers.map((barrier) => ({
+        observation_id: barrier.id,
+        state:
+          barrier.status === "Aplicada"
+            ? "applied"
+            : barrier.status === "Ignorada"
+              ? "ignored"
+              : "pending",
+      })),
+    });
   }
 
   async function handleDownloadPDF(
@@ -923,12 +972,12 @@ function EditorWorkspace({
             </Button>
             <Button
               variant="primary"
-              onClick={handleSaveChanges}
-              disabled={!isDirty}
+              onClick={() => void handleSaveChanges()}
+              disabled={!isDirty || isSavingChanges}
               className="min-h-9 px-3 py-2 text-xs sm:text-sm"
             >
               <Save aria-hidden="true" className="size-4" />
-              Guardar cambios
+              {isSavingChanges ? "Guardando..." : "Guardar cambios"}
             </Button>
           </div>
         </div>
