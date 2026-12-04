@@ -18,6 +18,10 @@ interface RecentDocumentsTableProps {
   onDownload: (document: LumiDocument) => Promise<void>;
   onDelete: (document: LumiDocument) => Promise<void>;
   onRetry: () => void;
+  maxRows?: number;
+  barrierHeading?: string;
+  emptyMessage?: string;
+  onClear?: () => void;
 }
 
 const STATUS_VARIANTS: Record<LumiDocument["status"], BadgeVariant> = {
@@ -39,9 +43,13 @@ export function RecentDocumentsTable({
   onDownload,
   onDelete,
   onRetry,
+  maxRows = 4,
+  barrierHeading = "Barrera",
+  emptyMessage,
+  onClear,
 }: RecentDocumentsTableProps) {
   const router = useRouter();
-  const recentDocuments = documents.slice(0, 4);
+  const recentDocuments = documents.slice(0, maxRows);
 
   if (isLoading) {
     return (
@@ -71,9 +79,21 @@ export function RecentDocumentsTable({
             </button>
           </>
         ) : (
-          <p className="text-sm text-slate-600">
-            Todavía no tenés documentos. Cargá un PDF para empezar.
-          </p>
+          <>
+            <p className="text-sm text-slate-600">
+              {emptyMessage ??
+                "Todavía no tenés documentos. Cargá un PDF para empezar."}
+            </p>
+            {onClear && (
+              <button
+                type="button"
+                onClick={onClear}
+                className="mt-3 text-sm font-semibold text-[#245DE9] hover:underline"
+              >
+                Limpiar filtros
+              </button>
+            )}
+          </>
         )}
       </div>
     );
@@ -110,7 +130,7 @@ export function RecentDocumentsTable({
                 "Fecha",
                 "Ubicación",
                 "Estado",
-                "Barrera",
+                barrierHeading,
                 "Acciones",
               ].map((heading) => (
                 <th
