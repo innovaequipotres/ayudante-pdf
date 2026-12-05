@@ -63,6 +63,22 @@ def update_document(
 ) -> DocumentResponse:
     return document_service.update_document(db, document_id, payload)
 
+
+@router.delete(
+    "/{document_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Eliminar un documento",
+    responses={
+        status.HTTP_404_NOT_FOUND: {
+            "model": ErrorResponse,
+            "description": "Documento no encontrado (`document_not_found`).",
+        },
+    },
+)
+def delete_document(document_id: UUID, db: Session = Depends(get_db)) -> None:
+    document_service.delete_document(db, document_id)
+
+
 @router.put(
     "/{document_id}/edits",
     response_model=EditsResponse,

@@ -7,9 +7,11 @@ from sqlalchemy.exc import IntegrityError
 
 from app.models.diagnosis import DiagnosisRecord
 from app.models.document import Document
+from app.models.document_edit import DocumentEdit
 from app.models.document_file import DocumentFile
 from app.models.extracted_content import ExtractedContentRecord
 from app.models.folder import Folder
+from app.models.observation_state import ObservationStateRecord
 from app.models.user import User
 from app.schemas.ai import AiStatus
 from app.schemas.content import ContentSummary, ExtractedContent
@@ -326,6 +328,18 @@ def test_deleting_document_cascades_children(db_session):
                 level=DiagnosisLevel.REVIEW.value,
                 ai_status=AiStatus.SKIPPED.value,
             ),
+            DocumentEdit(
+                document_id=document.id,
+                owner_id=owner.id,
+                block_id="b1",
+                text="Texto final",
+            ),
+            ObservationStateRecord(
+                document_id=document.id,
+                owner_id=owner.id,
+                observation_id="o1",
+                state="pending",
+            ),
         ]
     )
     db_session.commit()
@@ -338,3 +352,5 @@ def test_deleting_document_cascades_children(db_session):
     assert db_session.get(DocumentFile, document.id) is None
     assert db_session.get(ExtractedContentRecord, document.id) is None
     assert db_session.get(DiagnosisRecord, document.id) is None
+    assert db_session.get(DocumentEdit, (document.id, "b1")) is None
+    assert db_session.get(ObservationStateRecord, (document.id, "o1")) is None
