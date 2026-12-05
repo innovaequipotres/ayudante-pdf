@@ -160,3 +160,57 @@ def test_update_unknown_document_returns_not_found(client: TestClient) -> None:
 
     assert response.status_code == 404
     assert response.json()["code"] == "document_not_found"
+
+
+# ---------- DELETE /documents/{id} ----------
+
+
+def test_delete_document_without_token(client: TestClient) -> None:
+    session = _create_text_session(client, "Material")
+
+    response = client.delete(f"{API_PREFIX}/{session['session_id']}")
+
+    assert response.status_code == 204
+    assert response.content == b""
+
+    assert client.get(f"{API_PREFIX}/{session['session_id']}").status_code == 404
+
+    listing = client.get(API_PREFIX)
+    assert listing.status_code == 200
+    assert listing.json() == []
+
+
+def test_delete_unknown_document_returns_not_found(client: TestClient) -> None:
+    response = client.delete(f"{API_PREFIX}/00000000-0000-0000-0000-000000000000")
+
+    assert response.status_code == 404
+    assert response.json()["code"] == "document_not_found"
+
+
+def test_delete_document_keeps_folder(client: TestClient) -> None:
+    folder = _create_folder(client, "Ciencias")
+    session = _create_text_session(client, "Biología")
+    other = _create_text_session(client, "Historia")
+
+    for doc in (session, other):
+        moved = client.patch(
+            f"{API_PREFIX}/{doc['session_id']}", json={"folder_id": folder["id"]}
+        )
+        assert moved.status_code == 200
+
+    response = client.delete(f"{API_PREFIX}/{session['session_id']}")
+
+    assert response.status_code == 204
+
+    folder_response = client.get(f"{FOLDERS_PREFIX}/{folder['id']}")
+    assert folder_response.status_code == 200
+    assert folder_response.json()["id"] == folder["id"]
+
+    assert client.get(f"{API_PREFIX}/{session['session_id']}").status_code == 404
+    assert client.get(f"{API_PREFIX}/{other['session_id']}").status_code == 200
+
+    listing = client.get(f"{API_PREFIX}?folder_id={folder['id']}")
+    assert listing.status_code == 200
+    ids = [doc["id"] for doc in listing.json()]
+    assert other["session_id"] in ids
+    assert session["session_id"] not in ids

@@ -186,6 +186,7 @@ Equivalencias:
 | `GET`  | `/api/v1/documents`                       | `200` | Listar documentos con filtros opcionales.                |
 | `GET`  | `/api/v1/documents/{document_id}`         | `200` | Obtener un documento por su ID.                          |
 | `PATCH`| `/api/v1/documents/{document_id}`         | `200` | Actualizar nombre o carpeta de un documento.             |
+| `DELETE`| `/api/v1/documents/{document_id}`        | `204` | Eliminar un documento y sus datos asociados.             |
 | `PUT`  | `/api/v1/documents/{document_id}/edits`   | `200` | Reemplaza ediciones y estados de barreras.                 |
 | `GET`  | `/api/v1/documents/{document_id}/edits`   | `200` | Devuelve las ediciones y estados guardados.                |
 
@@ -439,6 +440,15 @@ Organización de materiales en carpetas. El usuario MVP es el sistema (`sessions
 - **Request:** [`DocumentUpdate`](#documentupdate).
 - **Response `200`:** [`DocumentResponse`](#documentresponse).
 - **Errores:** `404 document_not_found`, `404 folder_not_found`, `409 document_update_conflict`.
+
+#### `DELETE /api/v1/documents/{document_id}`
+
+- **Request:** sin cuerpo.
+- **Response `204`:** sin cuerpo.
+- **Efecto:** elimina el documento y, por cascada de claves foráneas, sus
+  archivos (`document_files`), contenido extraído, diagnóstico, ediciones y
+  estados de barreras. La carpeta contenedora no se elimina.
+- **Errores:** `404 document_not_found`.
 
 ### 5.13 Ediciones y estados de barreras (`/api/v1/documents/{document_id}/edits`)
 
@@ -1608,3 +1618,8 @@ Debe listar las 9 rutas de negocio más `/` y `/health`.
   en `document_edits`. Se agrega el error `no_saved_edits` (`404`). El endpoint
   `POST /export` sigue siendo stateless cuando `use_saved_edits` es `false`
   (comportamiento por defecto, contrato no cambia para clientes existentes).
+- **BE-29:** se agrega `DELETE /api/v1/documents/{document_id}` (`204`, sin
+  cuerpo). Elimina el documento y, por cascada de claves foráneas, sus datos
+  hijos; la carpeta contenedora se conserva. Es una ruta nueva y aditiva:
+  ninguna ruta existente cambia ni queda protegida en esta issue. Se reutiliza
+  el error `document_not_found` (`404`).

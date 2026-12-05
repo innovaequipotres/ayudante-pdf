@@ -202,6 +202,46 @@ def update_document(*args: Any, **kwargs: Any) -> DocumentResponse:
         if owns:
             db.close()
 
+
+def delete_document(*args: Any, **kwargs: Any) -> None:
+    """Elimina un documento. Las FK en cascada borran sus datos hijos."""
+    document_id = kwargs.get("document_id")
+    db = kwargs.get("db")
+    for item in args:
+        if isinstance(item, UUID) and document_id is None:
+            document_id = item
+        elif isinstance(item, str) and document_id is None:
+            document_id = item
+        elif isinstance(item, Session) and db is None:
+            db = item
+
+    if document_id is None:
+        raise AppError(
+            code="document_not_found",
+            message="El documento solicitado no existe.",
+            status_code=404,
+        )
+
+    owns = db is None
+    if owns:
+        db = SessionLocal()
+
+    try:
+        document = db.get(Document, _resolve_uuid(document_id))
+        if document is None:
+            raise AppError(
+                code="document_not_found",
+                message="El documento solicitado no existe.",
+                status_code=404,
+            )
+
+        db.delete(document)
+        db.commit()
+    finally:
+        if owns:
+            db.close()
+
+
 def save_edits(*args: Any, **kwargs: Any) -> EditsResponse:
     """Guarda (reemplaza) las ediciones y estados de un documento.
 
