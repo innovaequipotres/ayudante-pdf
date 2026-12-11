@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { MoreVertical } from "lucide-react";
+import { createPortal } from "react-dom";
+import { Download, FileText, MoreVertical, Pencil, Trash2 } from "lucide-react";
 import { DeleteDocumentModal } from "@/components/modals/DeleteDocumentModal";
 import { DocumentDetailsModal } from "@/components/modals/DocumentDetailsModal";
 import { RenameDocumentModal } from "@/components/modals/RenameDocumentModal";
@@ -18,6 +19,11 @@ interface DocumentActionsMenuProps {
   onEdit: () => void;
 }
 
+interface MenuPosition {
+  top: number;
+  left: number;
+}
+
 export function DocumentActionsMenu({
   document,
   location,
@@ -30,8 +36,10 @@ export function DocumentActionsMenu({
 }: DocumentActionsMenuProps) {
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [menuPosition, setMenuPosition] = useState<MenuPosition | null>(null);
   const [isRenameOpen, setIsRenameOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
@@ -45,12 +53,51 @@ export function DocumentActionsMenu({
   useEffect(() => {
     if (!isOpen) return;
 
-    const firstItem =
-      rootRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]');
+    const firstItem = menuRef.current?.querySelector<HTMLButtonElement>(
+      '[role="menuitem"]:not(:disabled)',
+    );
     firstItem?.focus();
 
+    function updateMenuPosition() {
+      const trigger = triggerRef.current;
+      const menu = menuRef.current;
+      if (!trigger || !menu) return;
+
+      const triggerRect = trigger.getBoundingClientRect();
+      const menuRect = menu.getBoundingClientRect();
+      const edge = 8;
+      const gap = 6;
+      const left = Math.max(
+        edge,
+        Math.min(
+          triggerRect.right - menuRect.width,
+          window.innerWidth - menuRect.width - edge,
+        ),
+      );
+      const spaceBelow = window.innerHeight - triggerRect.bottom - gap - edge;
+      const spaceAbove = triggerRect.top - gap - edge;
+      const opensAbove =
+        spaceBelow < menuRect.height && spaceAbove > spaceBelow;
+      const top = opensAbove
+        ? Math.max(edge, triggerRect.top - menuRect.height - gap)
+        : Math.min(
+            triggerRect.bottom + gap,
+            window.innerHeight - menuRect.height - edge,
+          );
+
+      setMenuPosition((current) =>
+        current?.top === top && current.left === left ? current : { top, left },
+      );
+    }
+
     function handlePointerDown(event: PointerEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) setIsOpen(false);
+      const target = event.target as Node;
+      if (
+        !rootRef.current?.contains(target) &&
+        !menuRef.current?.contains(target)
+      ) {
+        setIsOpen(false);
+      }
     }
 
     function handleEscape(event: globalThis.KeyboardEvent) {
@@ -60,18 +107,23 @@ export function DocumentActionsMenu({
       }
     }
 
+    updateMenuPosition();
     window.addEventListener("pointerdown", handlePointerDown);
     window.addEventListener("keydown", handleEscape);
+    window.addEventListener("resize", updateMenuPosition);
+    window.addEventListener("scroll", updateMenuPosition, true);
     return () => {
       window.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("keydown", handleEscape);
+      window.removeEventListener("resize", updateMenuPosition);
+      window.removeEventListener("scroll", updateMenuPosition, true);
     };
   }, [isOpen]);
 
   function handleMenuKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const items = Array.from(
       event.currentTarget.querySelectorAll<HTMLButtonElement>(
-        '[role="menuitem"]',
+        '[role="menuitem"]:not(:disabled)',
       ),
     );
     const currentIndex = items.indexOf(
@@ -130,9 +182,42 @@ export function DocumentActionsMenu({
   }
 
   function menuItemClass(danger = false) {
-    return `w-full px-3 py-2 text-left text-sm outline-none focus:bg-[#F4F6FC] ${
-      danger ? "text-red-600 focus:text-red-700" : "text-[#14203C]"
+    return `flex min-h-10 w-full items-center gap-3 rounded-md px-3 text-left text-[13px] outline-none transition-colors focus:bg-[#F4F6FC] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6360ED] disabled:cursor-not-allowed disabled:opacity-50 ${
+      danger ? "text-red-700 focus:bg-red-50" : "text-[#14203C]"
     }`;
+  }
+
+  function toggleMenu() {
+    if (isOpen) {
+      setIsOpen(false);
+      return;
+    }
+
+    const triggerRect = triggerRef.current?.getBoundingClientRect();
+    if (triggerRect) {
+      const edge = 8;
+      const menuWidth = 208;
+      const menuHeight = 180;
+      const left = Math.max(
+        edge,
+        Math.min(
+          triggerRect.right - menuWidth,
+          window.innerWidth - menuWidth - edge,
+        ),
+      );
+      const opensAbove =
+        window.innerHeight - triggerRect.bottom < menuHeight + edge &&
+        triggerRect.top > menuHeight + edge;
+      const top = opensAbove
+        ? triggerRect.top - menuHeight - 6
+        : Math.min(
+            triggerRect.bottom + 6,
+            window.innerHeight - menuHeight - edge,
+          );
+      setMenuPosition({ top, left });
+    }
+
+    setIsOpen(true);
   }
 
   return (
@@ -144,60 +229,83 @@ export function DocumentActionsMenu({
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-controls={menuId}
-        onClick={() => setIsOpen((open) => !open)}
-        className="inline-flex size-8 items-center justify-center rounded-md text-[#245DE9] hover:bg-[#E8EDFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245DE9]"
+        onClick={toggleMenu}
+        className="inline-flex size-9 items-center justify-center rounded-md text-[#245DE9] transition-colors hover:bg-[#E8EDFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245DE9]"
       >
         <MoreVertical aria-hidden="true" className="size-4" />
       </button>
-      {isOpen && (
-        <div
-          id={menuId}
-          role="menu"
-          aria-label={`Acciones de ${document.name}`}
-          onKeyDown={handleMenuKeyDown}
-          className="absolute right-0 top-full z-30 mt-1 w-36 rounded-sm border border-slate-200 bg-white py-1 shadow-lg"
-        >
-          <button
-            role="menuitem"
-            type="button"
-            className={menuItemClass()}
-            onClick={() => {
-              setIsOpen(false);
-              setIsRenameOpen(true);
+      {isOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            ref={menuRef}
+            id={menuId}
+            role="menu"
+            aria-label={`Acciones de ${document.name}`}
+            onKeyDown={handleMenuKeyDown}
+            style={{
+              top: menuPosition?.top ?? 0,
+              left: menuPosition?.left ?? 0,
+              visibility: menuPosition ? "visible" : "hidden",
             }}
+            className="fixed z-100 w-52 rounded-lg border border-[#D5DEEF] bg-white p-1.5 text-[#14203C] shadow-[0_12px_32px_rgba(20,32,60,0.18)]"
           >
-            Renombrar
-          </button>
-          <button
-            role="menuitem"
-            type="button"
-            className={menuItemClass()}
-            onClick={() => void showDetails()}
-          >
-            Ver detalles
-          </button>
-          <button
-            role="menuitem"
-            type="button"
-            className={menuItemClass()}
-            disabled={isDownloading}
-            onClick={() => void handleDownload()}
-          >
-            {isDownloading ? "Descargando..." : "Descargar"}
-          </button>
-          <button
-            role="menuitem"
-            type="button"
-            className={menuItemClass(true)}
-            onClick={() => {
-              setIsOpen(false);
-              setIsDeleteOpen(true);
-            }}
-          >
-            Eliminar
-          </button>
-        </div>
-      )}
+            <button
+              role="menuitem"
+              type="button"
+              className={menuItemClass()}
+              onClick={() => {
+                setIsOpen(false);
+                setIsRenameOpen(true);
+              }}
+            >
+              <Pencil
+                aria-hidden="true"
+                className="size-4 shrink-0 text-slate-500"
+              />
+              Renombrar
+            </button>
+            <button
+              role="menuitem"
+              type="button"
+              className={menuItemClass()}
+              onClick={() => void showDetails()}
+            >
+              <FileText
+                aria-hidden="true"
+                className="size-4 shrink-0 text-slate-500"
+              />
+              Ver detalles
+            </button>
+            <button
+              role="menuitem"
+              type="button"
+              className={menuItemClass()}
+              disabled={isDownloading}
+              onClick={() => void handleDownload()}
+            >
+              <Download
+                aria-hidden="true"
+                className="size-4 shrink-0 text-slate-500"
+              />
+              {isDownloading ? "Descargando..." : "Descargar"}
+            </button>
+            <div role="separator" className="my-1 border-t border-[#E8EDF5]" />
+            <button
+              role="menuitem"
+              type="button"
+              className={menuItemClass(true)}
+              onClick={() => {
+                setIsOpen(false);
+                setIsDeleteOpen(true);
+              }}
+            >
+              <Trash2 aria-hidden="true" className="size-4 shrink-0" />
+              Eliminar
+            </button>
+          </div>,
+          window.document.body,
+        )}
       {downloadMessage && (
         <p
           role={downloadHasError ? "alert" : "status"}

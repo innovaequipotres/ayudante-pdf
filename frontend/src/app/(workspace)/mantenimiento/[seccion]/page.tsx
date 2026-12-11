@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import SectionInDevelopment from "@/components/SectionInDevelopment";
 
 const sections = ["ayuda", "configuracion", "notificaciones"] as const;
@@ -14,6 +14,10 @@ export default async function MantenimientoSectionPage({
   params: Promise<{ seccion: string }>;
 }) {
   const { seccion } = await params;
+
+  if (seccion === "configuracion") {
+    redirect("/configuracion");
+  }
 
   if (!isSection(seccion)) {
     notFound();
