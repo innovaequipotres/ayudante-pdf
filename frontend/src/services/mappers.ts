@@ -12,12 +12,18 @@ import type {
 import type { LumiDocument, Barrier, DiagnosticResult } from "@/types";
 
 const CATEGORY_LABELS: Record<Category, string> = {
-  comprehension: "Comprensión",
-  structure: "Estructura",
-  visual: "Visual",
-  representation: "Representación",
-  multimedia: "Multimedia",
-  navigation: "Navegación",
+  comprehension: "Comprensión y densidad textual",
+  structure: "Estructura y consignas",
+  visual: "Diseño visual y legibilidad",
+  representation: "Comprensión y densidad textual",
+  multimedia: "Elementos no textuales y datos",
+  navigation: "Estructura y consignas",
+};
+
+const RULE_CATEGORY_LABELS: Record<string, string> = {
+  image_only_page: "Elementos no textuales y datos",
+  image_without_alt: "Elementos no textuales y datos",
+  visual_reference: "Elementos no textuales y datos",
 };
 
 const SEVERITY_MAP: Record<Severity, Barrier["severity"]> = {
@@ -102,10 +108,12 @@ function mapObservationToBarrier(
   blocks: ContentBlock[],
 ): Barrier {
   const block = obs.block_id ? blocks.find((b) => b.id === obs.block_id) : null;
+  const categoryLabel =
+    RULE_CATEGORY_LABELS[obs.rule_id] ?? CATEGORY_LABELS[obs.category];
 
   return {
     id: obs.id,
-    type: CATEGORY_LABELS[obs.category] ?? obs.category,
+    type: categoryLabel ?? obs.category,
     severity: SEVERITY_MAP[obs.severity],
     detectedFragment: obs.excerpt ?? block?.text ?? obs.title,
     originalText: block?.text ?? obs.excerpt ?? obs.title,
@@ -118,6 +126,7 @@ function mapObservationToBarrier(
     ruleId: obs.rule_id,
     category: obs.category,
     blockId: obs.block_id,
+    page: obs.page,
   };
 }
 
@@ -226,6 +235,12 @@ export function mapDiagnosisToResult(
     globalScore: diagnosis.score,
     readabilityPercentage: calculateReadability(diagnosis),
     barriers,
+    level: diagnosis.level,
+    pageCount: extracted.page_count,
+    disclaimer: diagnosis.disclaimer,
+    aiStatus: diagnosis.ai_status,
+    aiNotice: diagnosis.ai_notice,
+    aiTruncated: diagnosis.ai_truncated,
   };
 }
 

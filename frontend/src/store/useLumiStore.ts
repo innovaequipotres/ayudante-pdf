@@ -88,12 +88,21 @@ interface LumiStore {
   ) => void;
 
   uploadAndAnalyze: (file: File) => Promise<void>;
-  pollAnalysis: (sessionId: string) => Promise<void>;
+  pollAnalysis: (
+    sessionId: string,
+    onProgress?: (update: AnalysisProgressUpdate) => void,
+  ) => Promise<void>;
   fetchDiagnosis: (sessionId: string) => Promise<void>;
   exportDocument: (sessionId: string, edits: ExportEdit[]) => Promise<Blob>;
   adaptBarrier: (request: AdaptationRequest) => Promise<Adaptation>;
   clearError: () => void;
   resetAnalysisState: () => void;
+}
+
+interface AnalysisProgressUpdate {
+  percent: number;
+  completedSteps: number[];
+  activeSteps: number[];
 }
 
 const FOLDER_COLORS = ["#8B5CF6", "#3B82F6", "#22C55E", "#F97316", "#EC4899"];
@@ -891,7 +900,7 @@ export const useLumiStore = create<LumiStore>((set, get) => ({
     }
   },
 
-  pollAnalysis: async (sessionId: string) => {
+  pollAnalysis: async (sessionId: string, onProgress) => {
     if (USE_MOCKS) {
       return;
     }
@@ -901,8 +910,16 @@ export const useLumiStore = create<LumiStore>((set, get) => ({
     try {
       const { api } = await import("@/services");
 
+      onProgress?.({ percent: 5, completedSteps: [], activeSteps: [0] });
       await api.extractContent(sessionId);
+      onProgress?.({ percent: 28, completedSteps: [0], activeSteps: [1] });
+      onProgress?.({ percent: 42, completedSteps: [0], activeSteps: [1, 2] });
       const diagnosis = await api.analyzeSession(sessionId, true);
+      onProgress?.({
+        percent: 76,
+        completedSteps: [0, 1, 2],
+        activeSteps: [3],
+      });
       const extracted = await api.getContent(sessionId);
 
       const document = mapSessionToDocument(
@@ -945,6 +962,11 @@ export const useLumiStore = create<LumiStore>((set, get) => ({
           isLoading: false,
           currentSessionId: sessionId,
         };
+      });
+      onProgress?.({
+        percent: 100,
+        completedSteps: [0, 1, 2, 3],
+        activeSteps: [],
       });
     } catch (err) {
       const apiError = err as ApiError;
