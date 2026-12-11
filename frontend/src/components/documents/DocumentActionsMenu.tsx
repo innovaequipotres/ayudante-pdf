@@ -246,9 +246,10 @@ export function DocumentActionsMenu({
             style={{
               top: menuPosition?.top ?? 0,
               left: menuPosition?.left ?? 0,
+              zIndex: 1000,
               visibility: menuPosition ? "visible" : "hidden",
             }}
-            className="fixed z-100 w-52 rounded-lg border border-[#D5DEEF] bg-white p-1.5 text-[#14203C] shadow-[0_12px_32px_rgba(20,32,60,0.18)]"
+            className="fixed w-52 rounded-lg border border-[#D5DEEF] bg-white p-1.5 text-[#14203C] shadow-[0_12px_32px_rgba(20,32,60,0.18)]"
           >
             <button
               role="menuitem"
