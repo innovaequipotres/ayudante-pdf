@@ -40,6 +40,7 @@ export interface Barrier {
   ruleId?: string | null;
   category?: string | null;
   blockId?: string | null;
+  page?: number | null;
   originalText?: string;
   adaptationNotes?: string | null;
 }
@@ -49,4 +50,10 @@ export interface DiagnosticResult {
   globalScore: number;
   readabilityPercentage: number;
   barriers: Barrier[];
+  level?: "ok" | "review" | "barrier";
+  pageCount?: number | null;
+  disclaimer?: string;
+  aiStatus?: "ok" | "unavailable" | "skipped";
+  aiNotice?: string | null;
+  aiTruncated?: boolean;
 }

@@ -2,7 +2,8 @@ import { Check } from "lucide-react";
 import clsx from "clsx";
 import { twMerge } from "tailwind-merge";
 
-export type AnalysisStepStatus = "pending" | "in_progress" | "completed";
+export type AnalysisStepStatus =
+  "pending" | "in_progress" | "completed" | "error";
 
 export interface AnalysisStep {
   id: string;
@@ -42,24 +43,30 @@ export function AnalysisChecklist({
   steps = DEFAULT_ANALYSIS_STEPS,
   className,
 }: AnalysisChecklistProps) {
+  const activeStep = steps.findIndex((step) => step.status === "in_progress");
+
   return (
     <ul
       aria-label="Progreso del análisis"
       className={twMerge(clsx("space-y-4 text-left text-sm", className))}
     >
-      {steps.map((step) => {
+      {steps.map((step, index) => {
         const completed = step.status === "completed";
         const inProgress = step.status === "in_progress";
+        const failed = step.status === "error";
 
         return (
           <li
             key={step.id}
-            aria-current={inProgress ? "step" : undefined}
+            aria-current={
+              inProgress && activeStep === index ? "step" : undefined
+            }
             className={clsx(
               "flex min-h-5 items-center gap-3",
               completed && "text-slate-700",
               inProgress && "font-medium text-[#14203C]",
-              !completed && !inProgress && "text-slate-500",
+              failed && "font-medium text-red-700",
+              !completed && !inProgress && !failed && "text-slate-500",
             )}
           >
             <span
@@ -69,7 +76,11 @@ export function AnalysisChecklist({
                 completed &&
                   "border-emerald-500 bg-emerald-50 text-emerald-700",
                 inProgress && "border-[#6360ED] bg-white",
-                !completed && !inProgress && "border-[#C5D2E7] bg-white",
+                failed && "border-red-500 bg-red-50 text-red-700",
+                !completed &&
+                  !inProgress &&
+                  !failed &&
+                  "border-[#C5D2E7] bg-white",
               )}
             >
               {completed ? (

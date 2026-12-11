@@ -3,73 +3,62 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  Check,
-  Circle,
+  AlertCircle,
+  ArrowLeft,
   FileText,
   LoaderCircle,
   Sparkles,
-  AlertCircle,
 } from "lucide-react";
+import {
+  AnalysisChecklist,
+  DEFAULT_ANALYSIS_STEPS,
+  type AnalysisStep,
+} from "@/components/ui/AnalysisChecklist";
+import { WorkflowStepper } from "@/components/ui/WorkflowStepper";
 import { useLumiStore } from "@/store/useLumiStore";
 
-const ANALYSIS_STEPS = [
-  { label: "Extrayendo contenido del PDF...", weight: 25 },
-  { label: "Analizando estructura y formato...", weight: 25 },
-  { label: "Detectando barreras de accesibilidad...", weight: 25 },
-  { label: "Generando recomendaciones...", weight: 25 },
-] as const;
-
-type StepStatus = "pending" | "active" | "complete" | "error";
-
-interface StepState {
-  status: StepStatus;
-  label: string;
-}
+const INITIAL_STEPS: AnalysisStep[] = DEFAULT_ANALYSIS_STEPS.map((step) => ({
+  ...step,
+  status: "pending",
+}));
 
 function AnalizandoContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("sessionId");
   const pendingUpload = useLumiStore((state) => state.pendingUpload);
+  const activeDocument = useLumiStore((state) => state.activeDocument);
   const error = useLumiStore((state) => state.error);
   const currentSessionId = useLumiStore((state) => state.currentSessionId);
   const pollAnalysis = useLumiStore((state) => state.pollAnalysis);
   const clearError = useLumiStore((state) => state.clearError);
   const resetAnalysisState = useLumiStore((state) => state.resetAnalysisState);
 
-  const [steps, setSteps] = useState<StepState[]>(
-    ANALYSIS_STEPS.map((s) => ({
-      status: "pending" as StepStatus,
-      label: s.label,
-    })),
-  );
+  const [steps, setSteps] = useState<AnalysisStep[]>(INITIAL_STEPS);
   const [overallProgress, setOverallProgress] = useState(0);
   const hasStartedRef = useRef(false);
 
   const runAnalysis = useCallback(
     async (sid: string) => {
-      setSteps(
-        ANALYSIS_STEPS.map((s, i) => ({
-          status: i === 0 ? "active" : "pending",
-          label: s.label,
-        })),
-      );
+      setSteps(INITIAL_STEPS);
       setOverallProgress(0);
 
       try {
-        await pollAnalysis(sid);
+        await pollAnalysis(sid, (update) => {
+          setOverallProgress(update.percent);
+          setSteps((current) =>
+            current.map((step, index) => ({
+              ...step,
+              status: update.completedSteps.includes(index)
+                ? "completed"
+                : update.activeSteps.includes(index)
+                  ? "in_progress"
+                  : "pending",
+            })),
+          );
+        });
 
         if (useLumiStore.getState().error) return;
-
-        setSteps(
-          ANALYSIS_STEPS.map((s) => ({
-            status: "complete" as StepStatus,
-            label: s.label,
-          })),
-        );
-        setOverallProgress(100);
-
-        await new Promise((resolve) => setTimeout(resolve, 800));
 
         const activeDoc = useLumiStore.getState().activeDocument;
         if (activeDoc) {
@@ -77,10 +66,8 @@ function AnalizandoContent() {
         }
       } catch {
         setSteps((prev) => {
-          const failedIndex = prev.findIndex((s) => s.status === "active");
-          if (failedIndex < 0) return prev;
-          return prev.map((s, i) =>
-            i === failedIndex ? { ...s, status: "error" as StepStatus } : s,
+          return prev.map((step) =>
+            step.status === "in_progress" ? { ...step, status: "error" } : step,
           );
         });
       }
@@ -101,187 +88,94 @@ function AnalizandoContent() {
     void runAnalysis(targetSessionId);
   }, [sessionId, currentSessionId, router, runAnalysis]);
 
-  const activeStep = steps.findIndex((s) => s.status === "active");
-
   return (
-    <main className="flex min-h-svh flex-col bg-[#f7fafc] px-4 py-6 text-slate-900 sm:px-8 sm:py-8">
-      <header className="mx-auto w-full max-w-7xl">
-        <ol
-          aria-label="Etapas del proceso"
-          className="mx-auto flex max-w-sm items-center justify-between gap-3 text-xs font-medium sm:text-sm"
-        >
-          <li
-            aria-current={activeStep === 0 ? "step" : undefined}
-            className={`flex items-center gap-2 ${activeStep <= 0 ? "text-blue-700" : "text-slate-500"}`}
-          >
-            <span
-              className={`grid size-7 place-items-center rounded-full font-semibold ${
-                activeStep < 0
-                  ? "bg-blue-600 text-white"
-                  : "border border-slate-300 bg-white"
-              }`}
-            >
-              1
-            </span>
-            Analizar
-          </li>
-          <li
-            aria-current={activeStep === 1 ? "step" : undefined}
-            className={`flex items-center gap-2 ${activeStep <= 1 && activeStep >= 0 ? "text-blue-700" : "text-slate-500"}`}
-          >
-            <span
-              className={`grid size-7 place-items-center rounded-full font-semibold ${
-                activeStep < 1
-                  ? "border border-slate-300 bg-white"
-                  : activeStep === 1
-                    ? "bg-blue-600 text-white"
-                    : "bg-emerald-600 text-white"
-              }`}
-            >
-              2
-            </span>
-            Revisar
-          </li>
-          <li
-            aria-current={activeStep >= 2 ? "step" : undefined}
-            className={`flex items-center gap-2 ${activeStep >= 2 ? "text-blue-700" : "text-slate-500"}`}
-          >
-            <span
-              className={`grid size-7 place-items-center rounded-full font-semibold ${
-                activeStep < 2
-                  ? "border border-slate-300 bg-white"
-                  : "bg-emerald-600 text-white"
-              }`}
-            >
-              3
-            </span>
-            Finalizar
-          </li>
-        </ol>
+    <main className="flex min-h-[calc(100vh-4rem)] flex-col bg-[#F4F6FC] px-4 py-6 text-[#14203C] sm:px-8 sm:py-8">
+      <header className="mx-auto flex w-full max-w-5xl justify-center">
+        <WorkflowStepper activeStep={1} />
       </header>
 
-      <section className="mx-auto flex w-full max-w-7xl flex-1 flex-col items-center justify-center py-12 text-center">
-        <div className="relative grid size-32 place-items-center rounded-full bg-slate-200 text-slate-800 sm:size-36">
-          <FileText
-            aria-hidden="true"
-            className="size-16 motion-safe:animate-pulse"
-            strokeWidth={1.6}
-          />
+      <section className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center py-10 text-center">
+        <div className="relative grid size-28 place-items-center rounded-2xl border border-[#D5DFF0] bg-white text-[#245DE9] shadow-sm sm:size-32">
+          <div className="absolute inset-3 rounded-xl border border-dashed border-[#BFCDF3] motion-safe:animate-[spin_18s_linear_infinite] motion-reduce:animate-none" />
+          <FileText aria-hidden="true" className="size-14" strokeWidth={1.6} />
           <Sparkles
             aria-hidden="true"
-            className="absolute right-5 top-5 size-5 text-blue-700 motion-safe:animate-pulse"
+            className="absolute -right-2 top-2 size-5 text-[#6360ED]"
           />
-          <Sparkles
+          <LoaderCircle
             aria-hidden="true"
-            className="absolute bottom-7 left-5 size-4 text-slate-500 motion-safe:animate-pulse"
+            className="absolute -bottom-2 -left-2 size-7 rounded-full bg-[#F4F6FC] p-1 text-[#6360ED] motion-safe:animate-spin motion-reduce:animate-none"
           />
         </div>
 
-        <h1 className="page-title mt-7">
-          {error ? "Error en el análisis" : "Analizando tu material..."}
+        <h1 className="mt-7 text-2xl font-medium tracking-normal">
+          {error
+            ? "No se pudo completar el análisis"
+            : "Analizando tu material..."}
         </h1>
         <p className="mt-3 max-w-full wrap-break-word text-sm text-slate-500">
-          {pendingUpload?.name ?? "Documento PDF"}
+          {pendingUpload?.name ?? activeDocument?.name ?? "Documento PDF"}
         </p>
 
-        <div className="mt-12 w-full max-w-2xl">
+        <div className="mt-10 w-full max-w-lg">
           <div className="flex items-center gap-4 sm:gap-6">
             <div
               aria-label="Progreso del análisis"
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={overallProgress}
-              className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-300"
+              className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#D5DFF0]"
               role="progressbar"
             >
               <div
-                className="h-full rounded-full bg-slate-800 transition-[width] duration-300 motion-reduce:transition-none"
+                className="h-full rounded-full bg-[#302B75] transition-[width] duration-700 ease-out motion-reduce:transition-none"
                 style={{ width: `${overallProgress}%` }}
               />
             </div>
-            <span className="w-12 text-right text-sm font-semibold tabular-nums text-slate-800">
-              {overallProgress}%
+            <span className="w-14 text-right text-sm font-semibold tabular-nums text-[#14203C]">
+              {overallProgress} %
             </span>
           </div>
 
-          <ol
-            aria-label="Tareas del análisis"
-            className="mx-auto mt-8 max-w-lg space-y-4 text-left"
-          >
-            {steps.map((step) => {
-              const isComplete = step.status === "complete";
-              const isActive = step.status === "active";
-              const isError = step.status === "error";
-
-              return (
-                <li
-                  key={step.label}
-                  aria-current={isActive ? "step" : undefined}
-                  className={`flex min-h-5 items-center gap-3 text-sm ${
-                    isComplete
-                      ? "text-slate-700"
-                      : isActive
-                        ? "font-medium text-slate-900"
-                        : isError
-                          ? "text-red-700"
-                          : "text-slate-500"
-                  }`}
-                >
-                  {isComplete ? (
-                    <span className="grid size-4 shrink-0 place-items-center rounded-full bg-emerald-600 text-white">
-                      <Check
-                        aria-hidden="true"
-                        className="size-3"
-                        strokeWidth={3}
-                      />
-                    </span>
-                  ) : isActive ? (
-                    <LoaderCircle
-                      aria-hidden="true"
-                      className="size-4 shrink-0 animate-spin text-blue-700 motion-reduce:animate-none"
-                    />
-                  ) : isError ? (
-                    <span className="grid size-4 shrink-0 place-items-center rounded-full bg-red-100 text-red-700">
-                      <AlertCircle
-                        aria-hidden="true"
-                        className="size-3"
-                        strokeWidth={2.5}
-                      />
-                    </span>
-                  ) : (
-                    <Circle
-                      aria-hidden="true"
-                      className="size-4 shrink-0 text-slate-400"
-                    />
-                  )}
-                  <span>{step.label}</span>
-                </li>
-              );
-            })}
-          </ol>
+          <AnalysisChecklist steps={steps} className="mx-auto mt-7 max-w-sm" />
         </div>
       </section>
 
       {error && (
-        <div className="mx-auto mt-6 max-w-xl rounded-lg border border-red-200 bg-red-50 p-4 text-center text-red-800">
+        <div className="mx-auto mb-4 w-full max-w-xl rounded-lg border border-red-200 bg-red-50 p-4 text-center text-red-800">
+          <AlertCircle aria-hidden="true" className="mx-auto size-5" />
           <p className="font-medium">No se pudo completar el análisis</p>
           <p className="mt-1 text-sm">{error}</p>
-          <button
-            type="button"
-            onClick={() => {
-              clearError();
-              resetAnalysisState();
-              router.push("/inicio");
-            }}
-            className="mt-3 inline-flex items-center gap-2 rounded-md bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800"
-          >
-            Volver al inicio
-          </button>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                clearError();
+                if (sessionId ?? currentSessionId) {
+                  void runAnalysis(sessionId ?? currentSessionId!);
+                }
+              }}
+              className="inline-flex min-h-9 items-center gap-2 rounded-md bg-[#6360ED] px-4 text-sm font-semibold text-white hover:bg-[#514EE8]"
+            >
+              Reintentar
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                resetAnalysisState();
+                router.push("/inicio");
+              }}
+              className="inline-flex min-h-9 items-center gap-2 rounded-md border border-red-200 bg-white px-4 text-sm font-semibold text-red-800 hover:bg-red-50"
+            >
+              <ArrowLeft aria-hidden="true" className="size-4" />
+              Volver al inicio
+            </button>
+          </div>
         </div>
       )}
 
-      <p className="mx-auto mt-4 max-w-xl text-center text-xs leading-5 text-slate-600 sm:text-sm">
-        Por favor, no cierres esta ventana mientras procesamos tu documento.
+      <p className="mx-auto max-w-xl text-center text-xs leading-5 text-slate-500">
+        Este proceso puede tardar unos minutos. No cierres la ventana.
       </p>
     </main>
   );

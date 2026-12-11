@@ -20,7 +20,6 @@ export default function InicioPage() {
   const isDocumentsLoading = useLumiStore((state) => state.isDocumentsLoading);
   const documentsError = useLumiStore((state) => state.documentsError);
   const error = useLumiStore((state) => state.error);
-  const uploadAndAnalyze = useLumiStore((state) => state.uploadAndAnalyze);
   const setPendingUpload = useLumiStore((state) => state.setPendingUpload);
   const setDemoDocument = useLumiStore((state) => state.setDemoDocument);
   const clearError = useLumiStore((state) => state.clearError);
@@ -56,13 +55,9 @@ export default function InicioPage() {
       return;
     }
 
-    try {
-      await uploadAndAnalyze(file);
-      const sessionId = useLumiStore.getState().currentSessionId;
-      if (sessionId) router.push(`/analizando?sessionId=${sessionId}`);
-    } catch {
-      // The store exposes the upload error to the dropzone.
-    }
+    setPendingUpload(file);
+    clearError();
+    router.push("/preparar");
   }
 
   async function handleRename(document: LumiDocument, name: string) {
