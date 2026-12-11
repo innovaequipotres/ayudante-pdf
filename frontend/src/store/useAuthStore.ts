@@ -22,6 +22,7 @@ interface AuthState {
   status: AuthStatus;
   isSubmitting: boolean;
   errorMessage: string | null;
+  updateUser: (user: AuthUser) => void;
   initialize: () => Promise<void>;
   signIn: (payload: LoginPayload) => Promise<void>;
   signUp: (payload: RegisterPayload) => Promise<void>;
@@ -44,6 +45,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   status: "loading",
   isSubmitting: false,
   errorMessage: null,
+  updateUser: (user) => set({ user }),
 
   initialize: () => {
     if (initialization) {

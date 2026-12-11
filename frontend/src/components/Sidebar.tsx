@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import {
   Bell,
   CircleHelp,
@@ -13,6 +14,7 @@ import {
   Settings,
 } from "lucide-react";
 import { useAuthStore } from "@/store/useAuthStore";
+import { applyPreferences, loadPreferences } from "@/lib/preferences";
 
 const navigation = [
   { label: "Inicio", href: "/inicio", icon: House },
@@ -24,7 +26,7 @@ const utilities = [
   { label: "Ayuda", href: "/mantenimiento/ayuda", icon: CircleHelp },
   {
     label: "Configuración",
-    href: "/mantenimiento/configuracion",
+    href: "/configuracion",
     icon: Settings,
   },
   {
@@ -60,6 +62,10 @@ export default function Sidebar() {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const signOut = useAuthStore((state) => state.signOut);
+
+  useEffect(() => {
+    applyPreferences(loadPreferences());
+  }, []);
 
   function handleSignOut() {
     signOut();
@@ -156,6 +162,17 @@ export default function Sidebar() {
                   </p>
                 )}
               </div>
+              <Link
+                href="/perfil"
+                onClick={(event) => {
+                  event.currentTarget
+                    .closest("details")
+                    ?.removeAttribute("open");
+                }}
+                className="block rounded px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-indigo-600"
+              >
+                Mi perfil
+              </Link>
               <button
                 type="button"
                 onClick={handleSignOut}

@@ -56,3 +56,29 @@ body {
   outline: 3px solid #2563eb;
   outline-offset: 3px;
 }
+
+html.high-contrast {
+  --foreground: #020617;
+}
+
+html.high-contrast body {
+  color: #020617;
+}
+
+html.high-contrast :where(.text-slate-400, .text-slate-500, .text-slate-600, .text-gray-500) {
+  color: #334155 !important;
+}
+
+html.high-contrast :where(input, select, textarea, [role="switch"]) {
+  border-color: #475569 !important;
+}
+
+html.reduce-motion,
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  scroll-behavior: auto !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

@@ -13,8 +13,44 @@ export interface AuthUser {
   id: string;
   email: string;
   full_name: string;
+  phone?: string | null;
   role: string;
   created_at: string;
+}
+
+export interface ProfileUpdatePayload {
+  first_name: string;
+  last_name: string;
+  phone: string | null;
+}
+
+type StoredProfile = ProfileUpdatePayload;
+
+function localProfileKey(userId: string): string {
+  return `lumi.profile.${userId}`;
+}
+
+function readStoredProfile(userId: string): StoredProfile | null {
+  if (typeof window === "undefined") return null;
+
+  try {
+    const stored = window.localStorage.getItem(localProfileKey(userId));
+    return stored ? (JSON.parse(stored) as StoredProfile) : null;
+  } catch {
+    return null;
+  }
+}
+
+function toFullName(profile: ProfileUpdatePayload): string {
+  return [profile.first_name.trim(), profile.last_name.trim()]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function clearStoredProfile(userId: string): void {
+  if (typeof window !== "undefined") {
+    window.localStorage.removeItem(localProfileKey(userId));
+  }
 }
 
 export interface AuthResponse {
@@ -309,7 +345,33 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
-  getCurrentUser: (): Promise<AuthUser> => fetchApi<AuthUser>("/auth/me"),
+  getCurrentUser: async (): Promise<AuthUser> => {
+    const user = await fetchApi<AuthUser>("/auth/me");
+    const profile = readStoredProfile(user.id);
+    return profile
+      ? { ...user, full_name: toFullName(profile), phone: profile.phone }
+      : user;
+  },
+
+  updateProfile: async (
+    user: AuthUser,
+    payload: ProfileUpdatePayload,
+  ): Promise<AuthUser> => {
+    const profile = {
+      first_name: payload.first_name.trim(),
+      last_name: payload.last_name.trim(),
+      phone: payload.phone?.trim() || null,
+    };
+    window.localStorage.setItem(
+      localProfileKey(user.id),
+      JSON.stringify(profile),
+    );
+    return { ...user, full_name: toFullName(profile), phone: profile.phone };
+  },
+
+  deleteAccountLocally: async (userId: string): Promise<void> => {
+    clearStoredProfile(userId);
+  },
 
   createSessionFromFile: (file: File): Promise<SessionResponse> => {
     const formData = new FormData();
