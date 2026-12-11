@@ -10,6 +10,7 @@ interface DeleteDocumentModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => Promise<void>;
+  permanent?: boolean;
 }
 
 export function DeleteDocumentModal({
@@ -17,6 +18,7 @@ export function DeleteDocumentModal({
   open,
   onOpenChange,
   onConfirm,
+  permanent = false,
 }: DeleteDocumentModalProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState("");
@@ -47,12 +49,18 @@ export function DeleteDocumentModal({
             Eliminar documento
           </Dialog.Title>
           <Dialog.Description className="mt-2 wrap-break-word text-sm text-slate-600">
-            ¿Querés quitar <strong>{document.name}</strong> de esta lista?
+            {permanent
+              ? "¿Querés eliminar permanentemente "
+              : "¿Querés quitar "}
+            <strong>{document.name}</strong>
+            {permanent ? "?" : " de esta lista?"}
           </Dialog.Description>
-          <p className="mt-3 text-xs leading-5 text-amber-800">
-            Este cambio solo se aplica en esta sesión; el documento puede
-            reaparecer al recargar.
-          </p>
+          {!permanent && (
+            <p className="mt-3 text-xs leading-5 text-amber-800">
+              Este cambio solo se aplica en esta sesión; el documento puede
+              reaparecer al recargar.
+            </p>
+          )}
           {error && (
             <p role="alert" className="mt-3 text-sm text-red-700">
               {error}

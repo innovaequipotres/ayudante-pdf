@@ -8,11 +8,26 @@ export const mockUser: User = {
 };
 
 export const mockFolders: Folder[] = [
-  { id: "carpeta-matematica", name: "Matemática", color: "#8B5CF6" },
-  { id: "carpeta-lengua", name: "Lengua", color: "#3B82F6" },
-  { id: "carpeta-historia", name: "Historia", color: "#F97316" },
-  { id: "carpeta-biologia", name: "Biología", color: "#22C55E" },
-  { id: "carpeta-fisica", name: "Física", color: "#EC4899" },
+  {
+    id: "carpeta-matematica",
+    name: "Matemática",
+    color: "#8B5CF6",
+    parentId: null,
+  },
+  { id: "carpeta-lengua", name: "Lengua", color: "#3B82F6", parentId: null },
+  {
+    id: "carpeta-historia",
+    name: "Historia",
+    color: "#F97316",
+    parentId: null,
+  },
+  {
+    id: "carpeta-biologia",
+    name: "Biología",
+    color: "#22C55E",
+    parentId: null,
+  },
+  { id: "carpeta-fisica", name: "Física", color: "#EC4899", parentId: null },
 ];
 
 export const mockDocuments: LumiDocument[] = [
