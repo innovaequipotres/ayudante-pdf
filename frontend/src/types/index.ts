@@ -9,6 +9,8 @@ export interface Folder {
   id: string;
   name: string;
   color: string;
+  parentId: string | null;
+  createdAt?: string;
 }
 
 export interface LumiDocument {

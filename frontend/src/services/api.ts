@@ -65,6 +65,16 @@ export interface FolderResponse {
   updated_at: string;
 }
 
+export interface FolderCreatePayload {
+  name: string;
+  parent_id?: string | null;
+}
+
+export interface FolderUpdatePayload {
+  name?: string | null;
+  parent_id?: string | null;
+}
+
 export interface DocumentUpdatePayload {
   filename?: string | null;
   folder_id?: string | null;
@@ -327,6 +337,24 @@ export const api = {
   listFolders: (): Promise<FolderResponse[]> =>
     fetchApi<FolderResponse[]>("/folders"),
 
+  createFolder: (payload: FolderCreatePayload): Promise<FolderResponse> =>
+    fetchApi<FolderResponse>("/folders", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updateFolder: (
+    folderId: string,
+    payload: FolderUpdatePayload,
+  ): Promise<FolderResponse> =>
+    fetchApi<FolderResponse>(`/folders/${folderId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  deleteFolder: (folderId: string): Promise<void> =>
+    fetchApi<void>(`/folders/${folderId}`, { method: "DELETE" }),
+
   getDocument: (documentId: string): Promise<DocumentResponse> =>
     fetchApi<DocumentResponse>(`/documents/${documentId}`),
 
@@ -338,6 +366,9 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
+
+  deleteDocument: (documentId: string): Promise<void> =>
+    fetchApi<void>(`/documents/${documentId}`, { method: "DELETE" }),
 
   getDocumentEdits: (documentId: string): Promise<DocumentEditsResponse> =>
     fetchApi<DocumentEditsResponse>(`/documents/${documentId}/edits`),
