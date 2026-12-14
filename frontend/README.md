@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## Tecnologías utilizadas
 
-## Getting Started
+### Core y arquitectura
 
-First, run the development server:
+| Tecnología            | Versión  | Uso en el proyecto                                                                                         |
+| :-------------------- | :------- | :--------------------------------------------------------------------------------------------------------- |
+| **Next.js**           | `16.3.8` | Framework principal con App Router, enrutamiento de vistas, optimización de assets y despliegue en Vercel. |
+| **React / React DOM** | `19.2.8` | Biblioteca base para construir los componentes e interfaces interactivas.                                  |
+| **TypeScript**        | `^5`     | Tipado estático de componentes, estados y respuestas de la API (`npm run typecheck`).                      |
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+### UI, estilos y accesibilidad
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Tecnología                                            | Versión             | Uso en el proyecto                                                                                                                                                   |
+| :---------------------------------------------------- | :------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tailwind CSS** (`@tailwindcss/postcss`)             | `^4`                | Sistema de estilos utility-first para maquetación responsive y soporte de preferencias visuales (como contraste reforzado).                                          |
+| **@tailwindcss/typography**                           | `^0.5.20`           | Estilizado legible para bloques de texto largo y contenido editorial/educativo extraído de los PDFs.                                                                 |
+| **Radix UI** (`dialog`, `progress`, `select`, `tabs`) | `^1.1` – `^2.3`     | Primitivas de interfaz accesibles (navegación por teclado y roles ARIA) para modales (_Guía de informe_, confirmaciones), barras de progreso, selectores y pestañas. |
+| **Lucide React**                                      | `^1.51.0`           | Librería de íconos vectoriales utilizada en toda la plataforma.                                                                                                      |
+| **clsx** & **tailwind-merge**                         | `^2.1.1` / `^3.7.0` | Composición de clases CSS condicionales evitando conflictos entre utilidades de Tailwind.                                                                            |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Estado, datos y formularios
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Tecnología               | Versión    | Uso en el proyecto                                                                                             |
+| :----------------------- | :--------- | :------------------------------------------------------------------------------------------------------------- |
+| **TanStack React Query** | `^5.104.1` | Gestión de peticiones al backend, caché, estados de carga/error y sincronización de datos del servidor.        |
+| **Zustand**              | `^5.0.15`  | Manejo de estado global liviano en el cliente (estado de sesión, flujo de trabajo y preferencias de interfaz). |
+| **React Hook Form**      | `^7.89.0`  | Gestión performante de formularios (registro, inicio de sesión, perfil y acciones sobre documentos).           |
+| **Zod**                  | `^4.6.5`   | Definición y validación de esquemas para formularios y verificación de datos en tiempo de ejecución.           |
 
-## Learn More
+### Procesamiento de documentos y seguridad
 
-To learn more about Next.js, take a look at the following resources:
+| Tecnología    | Versión   | Uso en el proyecto                                                                                             |
+| :------------ | :-------- | :------------------------------------------------------------------------------------------------------------- |
+| **jsPDF**     | `^4.2.1`  | Generación y descarga en el cliente de los documentos PDF adaptados en la etapa final del flujo.               |
+| **diff**      | `^9.0.0`  | Comparación de cambios entre el contenido original del documento y las versiones editadas/sugeridas.           |
+| **DOMPurify** | `^3.4.17` | Sanitización de HTML antes de renderizar contenido dinámico o extraído de documentos, previniendo ataques XSS. |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Calidad de código y auditoría (Desarrollo)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Tecnología                                          | Versión         | Uso en el proyecto                                                                                                           |
+| :-------------------------------------------------- | :-------------- | :--------------------------------------------------------------------------------------------------------------------------- |
+| **@axe-core/react**                                 | `^4.13.0`       | Auditoría automatizada de accesibilidad en desarrollo para detectar problemas de WCAG directamente en los componentes React. |
+| **ESLint** (`eslint-config-next`)                   | `^9` / `16.3.8` | Análisis estático de código y validación de buenas prácticas de Next.js y React (`npm run lint`).                            |
+| **@types/*** (`node`, `react`, `react-dom`, `diff`) | —               | Definiciones de tipos para garantizar autocompletado y chequeo estricto con TypeScript.                                      |
