@@ -1,14 +1,9 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  AlertCircle,
-  ArrowLeft,
-  FileText,
-  LoaderCircle,
-  Sparkles,
-} from "lucide-react";
+import { AlertCircle, ArrowLeft } from "lucide-react";
 import {
   AnalysisChecklist,
   DEFAULT_ANALYSIS_STEPS,
@@ -95,18 +90,15 @@ function AnalizandoContent() {
       </header>
 
       <section className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center py-10 text-center">
-        <div className="relative grid size-28 place-items-center rounded-2xl border border-[#D5DFF0] bg-white text-[#245DE9] shadow-sm sm:size-32">
-          <div className="absolute inset-3 rounded-xl border border-dashed border-[#BFCDF3] motion-safe:animate-[spin_18s_linear_infinite] motion-reduce:animate-none" />
-          <FileText aria-hidden="true" className="size-14" strokeWidth={1.6} />
-          <Sparkles
-            aria-hidden="true"
-            className="absolute -right-2 top-2 size-5 text-[#6360ED]"
-          />
-          <LoaderCircle
-            aria-hidden="true"
-            className="absolute -bottom-2 -left-2 size-7 rounded-full bg-[#F4F6FC] p-1 text-[#6360ED] motion-safe:animate-spin motion-reduce:animate-none"
-          />
-        </div>
+        <Image
+          src="/Gif%20carga.gif"
+          alt=""
+          aria-hidden="true"
+          width={400}
+          height={400}
+          unoptimized
+          className="size-40 object-contain sm:size-48"
+        />
 
         <h1 className="mt-7 text-2xl font-medium tracking-normal">
           {error
