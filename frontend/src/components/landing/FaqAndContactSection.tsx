@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import Link from "next/link";
-import { ArrowRight, BookOpenCheck, Sparkles } from "lucide-react";
+
+import { ArrowRight, ChevronDown, Sparkles } from "lucide-react";
 
 const questions = [
   {
@@ -46,29 +46,41 @@ export default function FaqAndContactSection() {
 
   return (
     <>
-      <section id="preguntas" className="scroll-mt-24 bg-white py-20 lg:py-24">
-        <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
-          <p className="text-center text-sm font-bold uppercase text-blue-700">
-            Respuestas claras
-          </p>
-          <h2 className="mt-3 text-center text-3xl font-bold text-slate-900 sm:text-4xl">
-            Preguntas frecuentes
-          </h2>
-          <div className="mt-10 divide-y divide-slate-200 border-y border-slate-200">
+      <section
+        id="preguntas"
+        aria-labelledby="faq-title"
+        className="scroll-mt-24 py-16 lg:py-24"
+      >
+        <div className="mx-auto w-full max-w-5xl px-6">
+          <div className="text-center">
+            <span className="inline-flex rounded-full border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700">
+              Preguntas frecuentes
+            </span>
+
+            <h2
+              id="faq-title"
+              className="mt-5 text-3xl font-bold text-[#101B3D] sm:text-4xl xl:text-5xl"
+            >
+              Todo lo que necesitás saber
+            </h2>
+          </div>
+
+          <div className="mx-auto mt-10 max-w-4xl overflow-hidden rounded-lg border border-[#C9D5E8] bg-white">
             {questions.map((item) => (
-              <details key={item.question} className="group py-1">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-5 text-left text-base font-semibold text-slate-900 marker:content-none focus-visible:rounded-md [&::-webkit-details-marker]:hidden">
+              <details
+                key={item.question}
+                className="group border-b border-[#C9D5E8] last:border-b-0"
+              >
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-5 px-5 py-4 text-left text-base font-medium text-[#101B3D] transition-colors hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-indigo-600 [&::-webkit-details-marker]:hidden">
                   {item.question}
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-blue-50 text-blue-700 transition-transform group-open:rotate-45">
-                    <span
-                      aria-hidden="true"
-                      className="text-xl font-normal leading-none"
-                    >
-                      +
-                    </span>
-                  </span>
+
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="size-5 shrink-0 text-indigo-600 transition-transform group-open:rotate-180"
+                  />
                 </summary>
-                <p className="max-w-2xl pb-5 pr-12 text-sm leading-7 text-slate-600">
+
+                <p className="px-5 pb-5 text-sm leading-relaxed text-slate-600">
                   {item.answer}
                 </p>
               </details>
@@ -240,132 +252,4 @@ export default function FaqAndContactSection() {
   );
 }
 
-export function LandingFooter() {
-  return (
-    <footer className="bg-slate-950 pb-8 pt-12 text-white">
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-xl bg-linear-to-br from-blue-700 via-indigo-800 to-slate-900 p-6 sm:flex-row sm:items-center sm:p-8 lg:p-10">
-          <div className="max-w-2xl">
-            <div className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-emerald-200">
-              <Sparkles aria-hidden="true" className="size-4" />
-              Aprender también es incluir
-            </div>
-            <h2 className="text-2xl font-bold leading-tight text-white sm:text-3xl">
-              ¿Listo para hacer tus documentos más inclusivos?
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-blue-100 sm:text-base">
-              Empezá a imaginar materiales donde más estudiantes puedan
-              participar.
-            </p>
-          </div>
-          <Link
-            href="#contacto"
-            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 font-semibold text-blue-800 transition hover:bg-blue-50"
-          >
-            Hablemos
-            <ArrowRight aria-hidden="true" className="size-4" />
-          </Link>
-        </div>
-
-        <div className="grid gap-8 border-b border-white/15 py-9 sm:grid-cols-2 sm:items-center">
-          <div>
-            <Link
-              href="/"
-              aria-label="LUMI, ir al inicio"
-              className="inline-flex items-center gap-2 rounded-md"
-            >
-              <span className="grid size-9 place-items-center rounded-lg bg-linear-to-br from-blue-500 to-indigo-500 text-white">
-                <BookOpenCheck aria-hidden="true" className="size-5" />
-              </span>
-              <span className="font-extrabold">LUMI</span>
-            </Link>
-            <p className="mt-3 max-w-sm text-sm leading-6 text-slate-300">
-              Una propuesta para acompañar la creación de materiales educativos
-              más accesibles.
-            </p>
-          </div>
-          <div className="sm:text-right">
-            <p className="text-sm font-semibold text-white">
-              Encontranos en redes
-            </p>
-            <ul
-              className="mt-3 flex flex-wrap gap-x-4 gap-y-2 sm:justify-end"
-              aria-label="Redes sociales"
-            >
-              <li>
-                <a
-                  href="https://www.linkedin.com/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-sm text-sm text-slate-300 underline decoration-slate-500 underline-offset-4 hover:text-white"
-                >
-                  LinkedIn
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://www.instagram.com/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-sm text-sm text-slate-300 underline decoration-slate-500 underline-offset-4 hover:text-white"
-                >
-                  Instagram
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://www.youtube.com/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-sm text-sm text-slate-300 underline decoration-slate-500 underline-offset-4 hover:text-white"
-                >
-                  YouTube
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://www.facebook.com/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-sm text-sm text-slate-300 underline decoration-slate-500 underline-offset-4 hover:text-white"
-                >
-                  Facebook
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="grid gap-3 pt-5 text-xs leading-5 text-slate-400 sm:grid-cols-2 sm:items-start">
-          <p>© 2026 LUMI. Todos los derechos reservados.</p>
-          <p id="aviso-legal" className="max-w-2xl">
-            Las sugerencias son orientativas y no sustituyen una auditoría de
-            accesibilidad ni garantizan conformidad con WCAG.
-          </p>
-          <p id="privacidad" className="max-w-2xl">
-            Esta landing es demostrativa: no procesa documentos ni envía o
-            almacena los datos ingresados en el formulario.
-          </p>
-          <ul className="flex flex-wrap gap-x-4 gap-y-2 sm:justify-end">
-            <li>
-              <a
-                href="#aviso-legal"
-                className="rounded-sm underline decoration-slate-500 underline-offset-4 hover:text-white"
-              >
-                Aviso legal
-              </a>
-            </li>
-            <li>
-              <a
-                href="#privacidad"
-                className="rounded-sm underline decoration-slate-500 underline-offset-4 hover:text-white"
-              >
-                Privacidad
-              </a>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </footer>
-  );
-}
+export { default as LandingFooter } from "./LandingFooter";
