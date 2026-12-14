@@ -1,41 +1,43 @@
+
 import {
   Download,
   FileUp,
   PencilRuler,
   ScanSearch,
   TriangleAlert,
+  ChevronRight,
 } from "lucide-react";
 
 const steps = [
   {
     title: "Subí tu PDF",
-    description: "Empezá con el material educativo que querés revisar.",
+    description:
+      "Seleccioná el material educativo que querés revisar.",
     icon: FileUp,
-    color: "bg-blue-100 text-blue-700",
   },
   {
     title: "La IA lo analiza",
-    description: "LUMI explora estructura, lectura y elementos visuales.",
+    description:
+      "LUMI analiza la estructura, el contenido y los elementos visuales.",
     icon: ScanSearch,
-    color: "bg-indigo-100 text-indigo-700",
   },
   {
-    title: "Revisá los hallazgos",
-    description: "Priorizá las barreras detectadas y evaluá cada sugerencia.",
+    title: "Detectá barreras",
+    description:
+      "Identificá las barreras de accesibilidad del documento.",
     icon: TriangleAlert,
-    color: "bg-amber-100 text-amber-800",
   },
   {
-    title: "Editá si lo necesitás",
-    description: "Aplicá los cambios que tengan sentido para tu contexto.",
+    title: "Editá y adaptá",
+    description:
+      "Revisá las sugerencias y aplicá las mejoras que necesites.",
     icon: PencilRuler,
-    color: "bg-emerald-100 text-emerald-800",
   },
   {
     title: "Guardá y descargá",
-    description: "Prepará una versión revisada para compartir con tu clase.",
+    description:
+      "Obtené un documento más accesible para compartir.",
     icon: Download,
-    color: "bg-sky-100 text-sky-800",
   },
 ];
 
@@ -43,58 +45,70 @@ export default function HowItWorksSection() {
   return (
     <section
       id="como-funciona"
-      className="scroll-mt-24 bg-white py-20 lg:py-24"
+      aria-labelledby="how-it-works-title"
+      className="scroll-mt-24 py-16 lg:py-24"
     >
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-bold uppercase text-blue-700">
-            Un camino simple
-          </p>
-          <h2 className="mt-3 text-3xl font-bold text-slate-900 sm:text-4xl">
-            ¿Cómo funciona?
+      <div className="mx-auto w-full max-w-[1770px] px-6 lg:px-16 xl:px-18.75">
+        <div className="mx-auto max-w-4xl text-center">
+          <span className="inline-flex rounded-full border border-indigo-200 bg-[#EFF3FF] px-4 py-2 text-sm font-medium text-indigo-700">
+            Cómo funciona
+          </span>
+
+          <h2
+            id="how-it-works-title"
+            className="mt-5 text-3xl font-bold leading-tight text-[#101B3D] sm:text-4xl xl:text-5xl"
+          >
+            Un proceso simple,{" "}
+            <span className="text-primary">
+              paso a paso
+            </span>
           </h2>
-          <p className="mt-4 text-base leading-7 text-slate-600 sm:text-lg">
-            De un documento por revisar a una guía clara para crear una
-            experiencia de aprendizaje más accesible.
+
+          <p className="mt-5 text-base leading-relaxed text-slate-600 lg:text-lg">
+            Tu PDF pasa de ser un desafío a un
+            documento más accesible y confiable.
           </p>
         </div>
-        <ol className="relative mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-5">
-          <div
-            aria-hidden="true"
-            className="absolute left-[10%] right-[10%] top-8 hidden h-0.5 bg-linear-to-r from-blue-300 via-indigo-300 to-emerald-300 lg:block"
-          />
+
+        <ol className="mt-14 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
           {steps.map((step, index) => {
             const Icon = step.icon;
+
             return (
               <li
                 key={step.title}
                 className="relative flex flex-col items-center text-center"
               >
-                <div
-                  className={`relative z-10 grid size-16 place-items-center rounded-2xl ${step.color} ring-8 ring-white`}
-                >
+                <div className="grid size-20 place-items-center rounded-full bg-[#E9EBFC] text-[#43378B]">
                   <Icon
                     aria-hidden="true"
-                    className="size-7"
+                    className="size-9"
                     strokeWidth={1.8}
                   />
                 </div>
-                <span className="mt-5 text-xs font-bold uppercase text-blue-700">
-                  Paso {index + 1}
-                </span>
-                <h3 className="mt-2 text-lg font-bold text-slate-900">
-                  {step.title}
+
+                {index < steps.length - 1 && (
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="absolute -right-6 top-7 hidden size-6 text-indigo-300 lg:block"
+                  />
+                )}
+
+                <h3 className="mt-6 text-base font-semibold text-[#101B3D] lg:text-lg">
+                  {index + 1}. {step.title}
                 </h3>
-                <p className="mt-2 max-w-xs text-sm leading-6 text-slate-600">
+
+                <p className="mt-3 max-w-xs text-sm leading-relaxed text-slate-600">
                   {step.description}
                 </p>
               </li>
             );
           })}
         </ol>
-        <p className="mx-auto mt-12 max-w-3xl rounded-xl border border-blue-100 bg-blue-50 px-5 py-4 text-center text-sm leading-6 text-blue-950">
-          La IA puede equivocarse: cada adaptación se revisa y se decide con
-          criterio docente.
+
+        <p className="mx-auto mt-10 max-w-3xl text-center text-sm leading-relaxed text-slate-600">
+          La IA puede equivocarse: cada adaptación se
+          revisa y se decide con criterio docente.
         </p>
       </div>
     </section>

@@ -1,139 +1,153 @@
+
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { BookOpenCheck, Menu, Sparkles, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Menu, X } from "lucide-react";
 
-const sectionLinks = [
-  { href: "#como-funciona", label: "Cómo funciona" },
-  { href: "#beneficios", label: "Beneficios" },
-  { href: "#preguntas", label: "Preguntas" },
-  { href: "#contacto", label: "Contacto" },
+const navigation = [
+  { href: "/", label: "Inicio" },
+  { href: "/nuestra-historia", label: "Nuestra historia" },
+  { href: "/equipo", label: "Equipo" },
 ];
 
 function Brand() {
   return (
     <Link
       href="/"
-      aria-label="LUMI, ir al inicio"
-      className="inline-flex items-center gap-2.5 rounded-md"
+      aria-label="LUMI - Ir al inicio"
+      className="inline-flex shrink-0 items-center rounded-md"
     >
-      <span className="relative grid size-10 place-items-center rounded-xl bg-linear-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-900/15">
-        <BookOpenCheck
-          aria-hidden="true"
-          className="size-6"
-          strokeWidth={2.2}
-        />
-        <Sparkles
-          aria-hidden="true"
-          className="absolute -right-1 -top-1 size-4 fill-emerald-300 text-emerald-300"
-        />
-      </span>
-      <span className="text-xl font-extrabold text-slate-900">LUMI</span>
+      <Image
+        src="/Modal/nombre%20del%20logo%201%20tama%C3%B1o%20del%20navbar.svg"
+        alt="LUMI - Accesibilidad y educación"
+        width={109}
+        height={50}
+        unoptimized
+      />
     </Link>
   );
 }
 
-function SectionLinks({
-  mobile = false,
+function AuthLinks({
   onNavigate,
 }: {
-  mobile?: boolean;
   onNavigate?: () => void;
 }) {
   return (
-    <ul
-      className={
-        mobile
-          ? "grid gap-1 border-t border-slate-200 py-3"
-          : "hidden items-center gap-7 md:flex"
-      }
-    >
-      {sectionLinks.map((link) => (
-        <li key={link.href}>
-          <Link
-            href={link.href}
-            onClick={onNavigate}
-            className="block rounded-md px-2 py-2 text-sm font-medium text-slate-600 transition-colors hover:text-blue-700 focus-visible:text-blue-700"
-          >
-            {link.label}
-          </Link>
-        </li>
-      ))}
-      {mobile && (
-        <>
-          <li>
-            <Link
-              href="/login"
-              onClick={onNavigate}
-              className="block rounded-md px-2 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Iniciar sesión
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/registro"
-              onClick={onNavigate}
-              className="block rounded-md bg-blue-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-blue-700"
-            >
-              Crear cuenta
-            </Link>
-          </li>
-        </>
-      )}
-    </ul>
+    <>
+      <Link
+        href="/login"
+        onClick={onNavigate}
+        className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#C9D5E8] bg-white px-4 py-3 text-sm font-semibold text-[#101B3D] transition-colors hover:bg-indigo-50"
+      >
+        Iniciar sesión
+      </Link>
+
+      <Link
+        href="/registro"
+        onClick={onNavigate}
+        className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#6366F1] bg-[#6366F1] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
+      >
+        Registrarse
+      </Link>
+    </>
   );
 }
 
 export default function Navbar() {
+  const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full bg-white/95 shadow-[0_2px_6px_#1F29371A] backdrop-blur-md">
       <nav
         aria-label="Navegación principal"
-        className="mx-auto flex min-h-17 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:gap-6 sm:px-6"
+        className="relative mx-auto flex min-h-20 w-full max-w-[1920px] items-center justify-between gap-6 px-4 py-3 sm:px-8 xl:px-18.75"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            setIsMenuOpen(false);
+          }
+        }}
       >
-        <Brand />
-        <SectionLinks />
-        <div className="hidden items-center gap-3 md:flex">
-          <Link
-            href="/login"
-            className="rounded-md px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:text-blue-700"
-          >
-            Iniciar sesión
-          </Link>
-          <Link
-            href="/registro"
-            className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-offset-4"
-          >
-            Crear cuenta
-          </Link>
+        <div className="lg:flex-1">
+          <Brand />
         </div>
-        <div className="relative md:hidden">
-          <button
-            type="button"
-            aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
-            aria-expanded={isMenuOpen}
-            aria-controls="menu-movil"
-            onClick={() => setIsMenuOpen((open) => !open)}
-            className="grid size-11 place-items-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"
-          >
-            {isMenuOpen ? (
-              <X aria-hidden="true" className="size-5" />
-            ) : (
-              <Menu aria-hidden="true" className="size-5" />
-            )}
-          </button>
-          {isMenuOpen && (
-            <div
-              id="menu-movil"
-              className="absolute right-0 top-14 w-64 rounded-xl border border-slate-200 bg-white p-3 shadow-xl shadow-slate-900/10"
-            >
-              <SectionLinks mobile onNavigate={() => setIsMenuOpen(false)} />
-            </div>
+
+        <ul className="hidden items-center justify-center gap-4 lg:flex xl:gap-7">
+          {navigation.map(({ href, label }) => {
+            const active = pathname === href;
+
+            return (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={`block whitespace-nowrap border-b-2 px-3 py-3 text-base transition-colors xl:text-lg ${
+                    active
+                      ? "border-[#6366F1] font-semibold text-[#6366F1]"
+                      : "border-transparent text-[#101B3D] hover:border-indigo-500 hover:text-indigo-700"
+                  }`}
+                >
+                  {label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="hidden flex-1 items-center justify-end gap-4 lg:flex">
+          <AuthLinks />
+        </div>
+
+        <button
+          type="button"
+          aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
+          aria-expanded={isMenuOpen}
+          aria-controls="landing-mobile-menu"
+          onClick={() => setIsMenuOpen((open) => !open)}
+          className="grid size-11 place-items-center rounded-lg border border-[#C9D5E8] text-[#101B3D] lg:hidden"
+        >
+          {isMenuOpen ? (
+            <X aria-hidden="true" className="size-5" />
+          ) : (
+            <Menu aria-hidden="true" className="size-5" />
           )}
+        </button>
+
+        <div
+          id="landing-mobile-menu"
+          hidden={!isMenuOpen}
+          className="absolute inset-x-4 top-full rounded-xl border border-[#C9D5E8] bg-white p-4 shadow-lg lg:hidden"
+        >
+          <ul className="grid gap-2">
+            {navigation.map(({ href, label }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={
+                    pathname === href ? "page" : undefined
+                  }
+                  onClick={() => setIsMenuOpen(false)}
+                  className={`block rounded-lg px-4 py-3 ${
+                    pathname === href
+                      ? "bg-indigo-50 font-semibold text-indigo-700"
+                      : "text-[#101B3D] hover:bg-slate-50"
+                  }`}
+                >
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-4 grid gap-3 border-t border-slate-200 pt-4">
+            <AuthLinks
+              onNavigate={() => setIsMenuOpen(false)}
+            />
+          </div>
         </div>
       </nav>
     </header>
