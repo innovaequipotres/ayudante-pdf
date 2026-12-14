@@ -912,9 +912,9 @@ function EditorWorkspace({
   const documentStatus = isDirty ? "Sin guardar" : document.status;
 
   return (
-    <main className="flex min-h-[calc(100svh-5rem)] flex-col bg-slate-100 pb-14 text-slate-900 lg:h-[calc(100svh-5rem)] lg:min-h-0">
+    <main className="flex min-h-[calc(100svh-5rem)] flex-col bg-slate-100 pb-14 text-slate-900 xl:h-[calc(100svh-5rem)] xl:min-h-0">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto grid w-full max-w-7xl gap-3 px-4 py-3 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+        <div className="grid w-full gap-3 px-4 py-3 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link
               href="/archivos"
@@ -983,8 +983,8 @@ function EditorWorkspace({
         </div>
       </header>
 
-      <div className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col px-2 py-2 sm:px-3 sm:py-3 lg:px-6">
-        <div className="grid min-h-[70svh] flex-1 grid-cols-1 gap-3 xl:h-[calc(100svh-16rem)] xl:min-h-120 xl:grid-cols-[minmax(18rem,0.33fr)_minmax(0,0.67fr)]">
+      <div className="flex min-h-0 w-full flex-1 flex-col px-4 py-2 sm:px-6 sm:py-3 lg:px-6">
+        <div className="grid min-h-[70svh] flex-1 grid-cols-1 gap-3 xl:min-h-0 xl:grid-cols-[minmax(320px,360px)_minmax(0,1fr)_minmax(0,1fr)]">
           <aside className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-md border border-slate-200 bg-white">
             <header className="border-b border-slate-200 p-3 sm:p-4">
               <div
@@ -1074,58 +1074,53 @@ function EditorWorkspace({
             </div>
           </aside>
 
-          <section
-            aria-label="Comparación de documentos"
-            className="grid min-h-0 min-w-0 grid-cols-1 gap-2 xl:grid-cols-2"
-          >
-            <DocumentPanel title="Documento original" isPdfViewer>
-              {activeFileUrl ? (
-                <iframe
-                  src={activeFileUrl}
-                  width="100%"
-                  height="100%"
-                  title={`PDF original: ${document.name}`}
-                  className="border-0 rounded-lg shadow-inner"
-                />
-              ) : (
-                <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center">
-                  <p className="text-sm font-semibold text-slate-800">
-                    El PDF original ya no está disponible en esta sesión.
-                  </p>
-                  <Link
-                    href="/inicio"
-                    className="text-sm font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900"
-                  >
-                    Volver a Inicio
-                  </Link>
-                </div>
-              )}
-            </DocumentPanel>
-
-            <DocumentPanel
-              title="Documento en edición"
-              zoom={editedZoom}
-              onZoomChange={setEditedZoom}
-              richText
-            >
-              <div
-                ref={editorRef}
-                contentEditable={true}
-                suppressContentEditableWarning={true}
-                role="textbox"
-                aria-label="Contenido del documento en edición"
-                aria-multiline="true"
-                spellCheck={true}
-                onInput={syncEditorContentFromDom}
-                onBlur={syncEditorContentFromDom}
-                onPaste={handleEditorPaste}
-                onDrop={(event) => event.preventDefault()}
-                dangerouslySetInnerHTML={{ __html: editorInitialHtml }}
-                className="prose prose-slate max-w-none focus:outline-none min-h-200 w-full bg-white p-8 md:p-12 shadow-lg"
-                style={{ zoom: editedZoom / 100 }}
+          <DocumentPanel title="Documento original" isPdfViewer>
+            {activeFileUrl ? (
+              <iframe
+                src={activeFileUrl}
+                width="100%"
+                height="100%"
+                title={`PDF original: ${document.name}`}
+                className="h-full w-full rounded-lg border-0 shadow-inner"
               />
-            </DocumentPanel>
-          </section>
+            ) : (
+              <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center">
+                <p className="text-sm font-semibold text-slate-800">
+                  El PDF original ya no está disponible en esta sesión.
+                </p>
+                <Link
+                  href="/inicio"
+                  className="text-sm font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900"
+                >
+                  Volver a Inicio
+                </Link>
+              </div>
+            )}
+          </DocumentPanel>
+
+          <DocumentPanel
+            title="Documento en edición"
+            zoom={editedZoom}
+            onZoomChange={setEditedZoom}
+            richText
+          >
+            <div
+              ref={editorRef}
+              contentEditable={true}
+              suppressContentEditableWarning={true}
+              role="textbox"
+              aria-label="Contenido del documento en edición"
+              aria-multiline="true"
+              spellCheck={true}
+              onInput={syncEditorContentFromDom}
+              onBlur={syncEditorContentFromDom}
+              onPaste={handleEditorPaste}
+              onDrop={(event) => event.preventDefault()}
+              dangerouslySetInnerHTML={{ __html: editorInitialHtml }}
+              className="prose prose-slate min-h-200 w-full max-w-none wrap-break-word bg-white p-8 shadow-lg focus:outline-none md:p-12"
+              style={{ zoom: editedZoom / 100 }}
+            />
+          </DocumentPanel>
         </div>
       </div>
 
@@ -1148,7 +1143,7 @@ function EditorWorkspace({
       </div>
 
       <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 shadow-[0_-8px_24px_rgba(15,23,42,0.06)] backdrop-blur">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
+        <div className="flex w-full flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
           <div className="flex flex-wrap items-center gap-1">
             <Button
               variant="ghost"
