@@ -121,7 +121,7 @@ export default function CreateGroupModal({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[2px]" />
         <Dialog.Content
-          className="fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-[500px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl border border-[#C5D2E7] bg-white p-5 text-[#14203C] shadow-2xl sm:p-6"
+          className="fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[calc(100vw-2rem)] max-w-125 -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl border border-[#C5D2E7] bg-white p-5 text-[#14203C] shadow-2xl sm:p-6"
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             nameInputRef.current?.focus();

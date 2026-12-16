@@ -1,13 +1,10 @@
-
 "use client";
 
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
-
-const githubUrl =
-  "https://github.com/innovaequipotres/ayudante-pdf";
+const githubUrl = "https://github.com/innovaequipotres/ayudante-pdf";
 
 const figmaUrl =
   "https://www.figma.com/design/96NY4KWkFaIoAYNUz1CQyP/Free----InnovaLab---LUMI";
@@ -18,17 +15,14 @@ export default function LandingFooter() {
   const [panel, setPanel] = useState<InfoPanel>(null);
 
   function togglePanel(value: InfoPanel) {
-    setPanel((current) =>
-      current === value ? null : value
-    );
+    setPanel((current) => (current === value ? null : value));
   }
 
   const overlayClass =
-    "absolute rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700";
+    "absolute rounded-md bg-transparent transition-colors duration-200 ease-out hover:bg-indigo-100/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 active:bg-indigo-200/30";
 
   return (
     <footer className="bg-[#F5F8FF] text-[#101B3D]">
-
       {/* Footer original para escritorio */}
       <div className="relative hidden xl:block">
         <Image
@@ -114,7 +108,11 @@ export default function LandingFooter() {
       {/* Footer adaptable para celulares y tablets */}
       <div className="rounded-t-3xl bg-[#DCE2FA] px-6 py-10 xl:hidden">
         <div className="mx-auto max-w-5xl">
-          <Link href="/" aria-label="LUMI, ir al inicio">
+          <Link
+            href="/"
+            aria-label="LUMI, ir al inicio"
+            className="inline-flex rounded-md transition-opacity duration-200 ease-out hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600 active:opacity-60"
+          >
             <Image
               src="/Modal/nombre%20del%20logo%201%20tama%C3%B1o%20del%20navbar.svg"
               alt="LUMI"
@@ -125,8 +123,7 @@ export default function LandingFooter() {
           </Link>
 
           <p className="mt-4 max-w-xs text-sm leading-relaxed">
-            Tecnología al servicio de una educación
-            más inclusiva.
+            Tecnología al servicio de una educación más inclusiva.
           </p>
 
           <div className="mt-6 flex gap-4">
@@ -135,7 +132,7 @@ export default function LandingFooter() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub de LUMI"
-              className="inline-flex min-h-12 items-center justify-center px-5 rounded-full border border-indigo-200 bg-white text-indigo-900 hover:bg-indigo-50"
+              className="inline-flex min-h-12 items-center justify-center rounded-full border border-indigo-200 bg-white px-5 text-indigo-900 transition-colors duration-200 ease-out hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 active:bg-indigo-100"
             >
               <span className="text-sm font-semibold">GitHub</span>
             </a>
@@ -145,7 +142,7 @@ export default function LandingFooter() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Figma de LUMI"
-              className="inline-flex min-h-12 items-center justify-center px-5 rounded-full border border-indigo-200 bg-white text-indigo-900 hover:bg-indigo-50"
+              className="inline-flex min-h-12 items-center justify-center rounded-full border border-indigo-200 bg-white px-5 text-indigo-900 transition-colors duration-200 ease-out hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 active:bg-indigo-100"
             >
               <span className="text-sm font-semibold">Figma</span>
             </a>
@@ -160,7 +157,7 @@ export default function LandingFooter() {
               aria-expanded={panel === "terminos"}
               aria-controls="footer-information"
               onClick={() => togglePanel("terminos")}
-              className="min-h-11 hover:underline"
+              className="min-h-11 transition-colors duration-200 ease-out hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600 active:text-indigo-700"
             >
               Términos y condiciones
             </button>
@@ -170,22 +167,22 @@ export default function LandingFooter() {
               aria-expanded={panel === "privacidad"}
               aria-controls="footer-information"
               onClick={() => togglePanel("privacidad")}
-              className="min-h-11 hover:underline"
+              className="min-h-11 transition-colors duration-200 ease-out hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600 active:text-indigo-700"
             >
               Privacidad
             </button>
 
             <Link
               href="/#contacto"
-              className="inline-flex min-h-11 items-center hover:underline"
+              className="inline-flex min-h-11 items-center transition-colors duration-200 ease-out hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600 active:text-indigo-700"
             >
               Contacto
             </Link>
           </nav>
 
           <p className="mt-6 border-t border-indigo-200 pt-5 text-xs leading-relaxed">
-            © 2026 — LUMI — Equipo 3 — Mañana —
-            InnovaLab — Todos los derechos reservados.
+            © 2026 — LUMI — Equipo 3 — Mañana — InnovaLab — Todos los derechos
+            reservados.
           </p>
         </div>
       </div>
@@ -197,9 +194,7 @@ export default function LandingFooter() {
       >
         <div className="mx-auto max-w-4xl">
           <h2 className="text-lg font-semibold">
-            {panel === "terminos"
-              ? "Términos y condiciones"
-              : "Privacidad"}
+            {panel === "terminos" ? "Términos y condiciones" : "Privacidad"}
           </h2>
 
           <p className="mt-3 text-sm leading-relaxed">
@@ -211,7 +206,7 @@ export default function LandingFooter() {
           <button
             type="button"
             onClick={() => setPanel(null)}
-            className="mt-4 min-h-11 rounded-lg border border-indigo-300 bg-white px-5 py-2 text-sm font-semibold"
+            className="mt-4 min-h-11 rounded-lg border border-indigo-300 bg-white px-5 py-2 text-sm font-semibold transition-colors duration-200 ease-out hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 active:bg-indigo-100"
           >
             Cerrar
           </button>

@@ -1,11 +1,11 @@
-
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
+import { applyPreferences, loadPreferences } from "@/lib/preferences";
 
 const navigation = [
   { href: "/", label: "Inicio" },
@@ -18,7 +18,7 @@ function Brand() {
     <Link
       href="/"
       aria-label="LUMI - Ir al inicio"
-      className="inline-flex shrink-0 items-center rounded-md"
+      className="inline-flex shrink-0 items-center rounded-md transition-opacity duration-200 ease-out hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600 active:opacity-60"
     >
       <Image
         src="/Modal/nombre%20del%20logo%201%20tama%C3%B1o%20del%20navbar.svg"
@@ -31,17 +31,13 @@ function Brand() {
   );
 }
 
-function AuthLinks({
-  onNavigate,
-}: {
-  onNavigate?: () => void;
-}) {
+function AuthLinks({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
       <Link
         href="/login"
         onClick={onNavigate}
-        className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#C9D5E8] bg-white px-4 py-3 text-sm font-semibold text-[#101B3D] transition-colors hover:bg-indigo-50"
+        className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#C9D5E8] bg-white px-4 py-3 text-sm font-semibold text-[#101B3D] transition-colors duration-200 ease-out hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 active:bg-indigo-100"
       >
         Iniciar sesión
       </Link>
@@ -49,7 +45,7 @@ function AuthLinks({
       <Link
         href="/registro"
         onClick={onNavigate}
-        className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#6366F1] bg-[#6366F1] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
+        className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#6366F1] bg-[#6366F1] px-4 py-3 text-sm font-semibold text-white transition-colors duration-200 ease-out hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 active:bg-indigo-800"
       >
         Registrarse
       </Link>
@@ -60,6 +56,10 @@ function AuthLinks({
 export default function Navbar() {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  useEffect(() => {
+    applyPreferences(loadPreferences());
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white/95 shadow-[0_2px_6px_#1F29371A] backdrop-blur-md">
@@ -85,7 +85,7 @@ export default function Navbar() {
                 <Link
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`block whitespace-nowrap border-b-2 px-3 py-3 text-base transition-colors xl:text-lg ${
+                  className={`block whitespace-nowrap border-b-2 px-3 py-3 text-base transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 active:text-indigo-800 xl:text-lg ${
                     active
                       ? "border-[#6366F1] font-semibold text-[#6366F1]"
                       : "border-transparent text-[#101B3D] hover:border-indigo-500 hover:text-indigo-700"
@@ -108,7 +108,7 @@ export default function Navbar() {
           aria-expanded={isMenuOpen}
           aria-controls="landing-mobile-menu"
           onClick={() => setIsMenuOpen((open) => !open)}
-          className="grid size-11 place-items-center rounded-lg border border-[#C9D5E8] text-[#101B3D] lg:hidden"
+          className="grid size-11 place-items-center rounded-lg border border-[#C9D5E8] text-[#101B3D] transition-colors duration-200 ease-out hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 active:bg-indigo-100 lg:hidden"
         >
           {isMenuOpen ? (
             <X aria-hidden="true" className="size-5" />
@@ -127,11 +127,9 @@ export default function Navbar() {
               <li key={href}>
                 <Link
                   href={href}
-                  aria-current={
-                    pathname === href ? "page" : undefined
-                  }
+                  aria-current={pathname === href ? "page" : undefined}
                   onClick={() => setIsMenuOpen(false)}
-                  className={`block rounded-lg px-4 py-3 ${
+                  className={`block rounded-lg px-4 py-3 transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 active:bg-indigo-100 ${
                     pathname === href
                       ? "bg-indigo-50 font-semibold text-indigo-700"
                       : "text-[#101B3D] hover:bg-slate-50"
@@ -144,9 +142,7 @@ export default function Navbar() {
           </ul>
 
           <div className="mt-4 grid gap-3 border-t border-slate-200 pt-4">
-            <AuthLinks
-              onNavigate={() => setIsMenuOpen(false)}
-            />
+            <AuthLinks onNavigate={() => setIsMenuOpen(false)} />
           </div>
         </div>
       </nav>
