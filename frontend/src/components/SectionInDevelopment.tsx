@@ -27,7 +27,7 @@ export default function SectionInDevelopment({
   }
 
   return (
-    <section className="relative isolate flex min-h-[calc(100svh-92px)] w-full flex-col items-center justify-center overflow-hidden bg-[#f8faff] px-4 py-8 text-slate-900 md:min-h-[calc(100svh-48px)]">
+    <section className="relative isolate flex min-h-[calc(100svh-92px)] w-full max-w-none flex-col items-center justify-center overflow-hidden bg-[#f8faff] px-4 py-8 text-slate-900 md:min-h-[calc(100svh-48px)]">
       <Image
         src="/Mantenimiento/FONDO%20SOLO%20MANTENIMIENTO.svg"
         alt=""

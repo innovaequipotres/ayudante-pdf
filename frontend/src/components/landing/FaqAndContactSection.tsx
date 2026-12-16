@@ -71,12 +71,12 @@ export default function FaqAndContactSection() {
                 key={item.question}
                 className="group border-b border-[#C9D5E8] last:border-b-0"
               >
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-5 px-5 py-4 text-left text-base font-medium text-[#101B3D] transition-colors hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-indigo-600 [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-5 px-5 py-4 text-left text-base font-medium text-[#101B3D] transition-colors duration-200 ease-out hover:bg-indigo-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600 active:bg-indigo-100 [&::-webkit-details-marker]:hidden">
                   {item.question}
 
                   <ChevronDown
                     aria-hidden="true"
-                    className="size-5 shrink-0 text-indigo-600 transition-transform group-open:rotate-180"
+                    className="size-5 shrink-0 text-indigo-600 transition-transform duration-200 ease-out group-open:rotate-180"
                   />
                 </summary>
 
@@ -231,7 +231,7 @@ export default function FaqAndContactSection() {
             <div className="sm:col-span-2">
               <button
                 type="submit"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-offset-4"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white transition-colors duration-200 ease-out hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 active:bg-blue-800"
               >
                 Enviar consulta
                 <ArrowRight aria-hidden="true" className="size-4" />

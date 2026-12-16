@@ -84,7 +84,7 @@ function AnalizandoContent() {
   }, [sessionId, currentSessionId, router, runAnalysis]);
 
   return (
-    <main className="flex min-h-[calc(100vh-4rem)] flex-col bg-[#F4F6FC] px-4 py-6 text-[#14203C] sm:px-8 sm:py-8">
+    <main className="flex min-h-svh flex-col bg-[#F4F6FC] px-4 py-6 text-[#14203C] sm:px-8 sm:py-8">
       <header className="mx-auto flex w-full max-w-5xl justify-center">
         <WorkflowStepper activeStep={1} />
       </header>
