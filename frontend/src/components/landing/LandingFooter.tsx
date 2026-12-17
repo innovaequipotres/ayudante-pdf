@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import type { MouseEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const githubUrl = "https://github.com/innovaequipotres/ayudante-pdf";
 
@@ -12,7 +14,38 @@ const figmaUrl =
 type InfoPanel = "terminos" | "privacidad" | null;
 
 export default function LandingFooter() {
+  const pathname = usePathname();
   const [panel, setPanel] = useState<InfoPanel>(null);
+
+  function handleContactClick(event: MouseEvent<HTMLAnchorElement>) {
+    if (
+      pathname !== "/" ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    const contactSection = document.getElementById("contacto");
+    if (!contactSection) return;
+
+    event.preventDefault();
+    if (window.location.hash !== "#contacto") {
+      window.history.pushState(null, "", "/#contacto");
+    }
+
+    const reduceMotion =
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      document.documentElement.classList.contains("reduce-motion");
+
+    contactSection.scrollIntoView({
+      behavior: reduceMotion ? "instant" : "smooth",
+      block: "start",
+    });
+  }
 
   function togglePanel(value: InfoPanel) {
     setPanel((current) => (current === value ? null : value));
@@ -94,6 +127,7 @@ export default function LandingFooter() {
 
         <Link
           href="/#contacto"
+          onClick={handleContactClick}
           aria-label="Contacto"
           className={overlayClass}
           style={{
@@ -174,6 +208,7 @@ export default function LandingFooter() {
 
             <Link
               href="/#contacto"
+              onClick={handleContactClick}
               className="inline-flex min-h-11 items-center transition-colors duration-200 ease-out hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600 active:text-indigo-700"
             >
               Contacto
